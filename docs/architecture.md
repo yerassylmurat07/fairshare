@@ -2,6 +2,10 @@
 
 Design date: October 2, 2026. Based on the completed M1 document, pages 2–4. This document describes the implemented MVP and identifies future work separately. VPS deployment was completed on October 3, 2026.
 
+![FairShare architecture](architecture.svg)
+
+The diagram above shows the final version (December 2026), including the task discussions, the calendar and the skill classifier.
+
 ## 1. Product and constraints
 
 FairShare helps students turn a course milestone into understandable tasks, agree on workload, and make obstacles visible early. The main workflow is **milestone → tasks with context → availability and skills → recommendation → discussion and approval → work → result**.

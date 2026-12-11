@@ -4,7 +4,7 @@ import {
   type ReactNode,
   type ButtonHTMLAttributes,
 } from "react";
-import { X, Equal, LoaderCircle, AlertCircle } from "lucide-react";
+import { Close, Mark } from "./icons";
 import type { User } from "../../shared/types";
 export function Avatar({
   user,
@@ -17,7 +17,7 @@ export function Avatar({
     <span
       className={"avatar" + (small ? " small" : "")}
       title={user.name}
-      style={{ background: user.color + "20", color: user.color }}
+      style={{ background: user.color, color: "#fff" }}
     >
       {user.initials}
     </span>
@@ -26,11 +26,8 @@ export function Avatar({
 export function Brand() {
   return (
     <div className="brand">
-      <Equal size={31} strokeWidth={4} />
-      <div>
-        <strong>FairShare</strong>
-        <span>Balanced teamwork</span>
-      </div>
+      <Mark size={20} />
+      <strong>FairShare</strong>
     </div>
   );
 }
@@ -49,7 +46,7 @@ export function Button({
       disabled={props.disabled || busy}
       className={"button " + variant + " " + (props.className || "")}
     >
-      {busy && <LoaderCircle size={17} className="spin" />}
+      {busy && <span className="spinner" />}
       {children}
     </button>
   );
@@ -57,7 +54,6 @@ export function Button({
 export function ErrorBox({ error }: { error: string }) {
   return error ? (
     <div className="error" role="alert">
-      <AlertCircle size={18} />
       {error}
     </div>
   ) : null;
@@ -136,7 +132,7 @@ export function Modal({
         <div className="modal-heading">
           <h2>{title}</h2>
           <button className="icon-button" onClick={onClose} aria-label="Close">
-            <X size={22} />
+            <Close size={22} />
           </button>
         </div>
         {children}

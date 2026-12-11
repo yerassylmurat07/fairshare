@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type { Database } from "./db.js";
 import { currentWeek, weekEnd, passwordHash, initials } from "./security.js";
+import { zonedTime } from "./ical.js";
+import type { Sql } from "./db.js";
 export const DEMO_EMAIL = "yerassyl@fairshare.demo";
 export async function seed(db: Database) {
   const password = await passwordHash("FairShare-demo-2026!");
@@ -9,7 +11,6 @@ export async function seed(db: Database) {
     const existing = await tx.query("SELECT id FROM users WHERE email=$1", [
       DEMO_EMAIL,
     ]);
-    if (existing.rows.length) return;
     const team = randomUUID(),
       project = randomUUID(),
       milestone = randomUUID(),
@@ -19,7 +20,7 @@ export async function seed(db: Database) {
       [
         "Yerassyl Murat",
         DEMO_EMAIL,
-        "#7056e8",
+        "#039be5",
         ["Architecture", "Backend"],
         ["Testing"],
         12,
@@ -27,7 +28,7 @@ export async function seed(db: Database) {
       [
         "Suusar Tursunbekova",
         "suusar@fairshare.demo",
-        "#7f71d6",
+        "#0b8043",
         ["Frontend", "Testing"],
         ["Backend"],
         8,
@@ -35,12 +36,22 @@ export async function seed(db: Database) {
       [
         "Sezim Kamchieva",
         "sezim@fairshare.demo",
-        "#afa0df",
+        "#f4511e",
         ["Documentation", "Databases"],
         ["Frontend"],
         6,
       ],
     ] as const;
+    if (existing.rows.length) {
+      // Keep the shared demo accounts on the current avatar palette.
+      for (const [, email, color] of profiles)
+        await tx.query("UPDATE users SET color=$1 WHERE email=$2", [
+          color,
+          email,
+        ]);
+      await seedCalendar(tx);
+      return;
+    }
     await tx.query("INSERT INTO teams(id,name) VALUES($1,$2)", [
       team,
       "Team FairShare",
@@ -186,5 +197,68 @@ export async function seed(db: Database) {
             : "",
         ],
       );
+    await seedCalendar(tx);
   });
+}
+
+// A believable student week so the calendar opens with something in it.
+// Times are in Seoul, where the demo team studies.
+const DEMO_WEEK: Record<
+  string,
+  [
+    kind: string,
+    title: string,
+    day: number,
+    from: string,
+    to: string,
+    room: string,
+    weekly: boolean,
+  ][]
+> = {
+  [DEMO_EMAIL]: [
+    ["class", "Software Engineering", 0, "10:30", "12:00", "Hi-Tech 301", true],
+    ["class", "Software Engineering", 2, "10:30", "12:00", "Hi-Tech 301", true],
+    ["class", "Databases", 1, "13:30", "15:00", "Hi-Tech 512", true],
+    ["class", "Databases", 3, "13:30", "15:00", "Hi-Tech 512", true],
+    ["todo", "Draft the architecture section", 4, "16:00", "17:00", "", false],
+    ["event", "Team sync", 2, "18:00", "18:45", "Library room 4", false],
+  ],
+  "suusar@fairshare.demo": [
+    ["class", "Computer Networks", 0, "13:00", "14:30", "", true],
+    ["class", "Computer Networks", 2, "13:00", "14:30", "", true],
+  ],
+  "sezim@fairshare.demo": [
+    ["class", "Statistics", 1, "09:00", "10:30", "", true],
+    ["class", "Statistics", 3, "09:00", "10:30", "", true],
+  ],
+};
+
+async function seedCalendar(tx: Sql) {
+  const [y, m, d] = currentWeek().split("-").map(Number); // Monday
+  for (const [email, entries] of Object.entries(DEMO_WEEK)) {
+    const user = await tx.query<{ id: string; n: number }>(
+      "SELECT u.id,(SELECT count(*)::int FROM calendar_items c WHERE c.user_id=u.id) AS n FROM users u WHERE email=$1",
+      [email],
+    );
+    if (!user.rows[0] || user.rows[0].n > 0) continue;
+    for (const [kind, title, day, from, to, room, weekly] of entries) {
+      const at = (t: string) => {
+        const [h, mi] = t.split(":").map(Number);
+        return zonedTime(y, m, d + day, h, mi, 0, "Asia/Seoul");
+      };
+      await tx.query(
+        "INSERT INTO calendar_items(id,user_id,kind,title,location,starts_at,ends_at,weekly,source) VALUES($1,$2,$3,$4,$5,$6,$7,$8,'demo')",
+        [
+          randomUUID(),
+          user.rows[0].id,
+          kind,
+          title,
+          room,
+          at(from),
+          at(to),
+          weekly,
+        ],
+      );
+    }
+  }
 }

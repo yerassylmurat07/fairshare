@@ -233,33 +233,48 @@ test("desktop: allocation, task context, help, discussion and checklist", async 
   await expect(allocation).toBeVisible();
   await allocation.getByRole("button", { name: "Approve allocation" }).click();
   await expect(allocation).not.toBeVisible();
+  // A task opens as its own page: discussion on the left, details on the right.
   await page.getByRole("button", { name: /Plan the architecture/ }).click();
-  const task = page.getByRole("dialog", { name: "Task" });
+  await expect(page).toHaveURL(/#task\//);
+  const about = page.getByRole("complementary", { name: "Task details" });
+  const thread = page.getByRole("region", { name: "Discussion" });
+  await expect(
+    about.getByText("Modules, links and system boundaries"),
+  ).toBeVisible();
+  // Everything else sits behind Settings.
+  await page.getByRole("button", { name: "Settings" }).click();
+  const task = page.getByRole("dialog", { name: "Task settings" });
   await expect(task.getByLabel("First concrete step")).not.toHaveValue("");
-  // Quick estimation poker vote inside task dialog
+  // Quick estimation poker vote in the task settings
   await task.getByRole("button", { name: "3 h", exact: true }).click();
   await expect(task).not.toBeVisible();
+  await expect(page.getByText("Task updated")).toBeVisible();
+  const back = page.getByRole("button", { name: /First working prototype/ });
+  await back.click();
   await expect(page.getByText("Team estimate: 3 h")).toBeVisible();
 
   await page.getByRole("button", { name: /Plan the architecture/ }).click();
-  await task.getByRole("button", { name: "Discussion and steps" }).click();
-  await task.getByLabel("New checklist item").fill("Check module boundaries");
-  await task.getByRole("button", { name: "Add", exact: true }).click();
+  await thread.getByLabel("New checklist item").fill("Check module boundaries");
+  await thread.getByRole("button", { name: "Add", exact: true }).click();
   // The controlled checkbox changes only after the API response and reload.
-  await task.getByLabel("Check module boundaries").click();
-  await expect(task.getByLabel("Check module boundaries")).toBeChecked();
-  await task
-    .getByLabel("Your comment")
+  await thread.getByLabel("Check module boundaries").click();
+  await expect(thread.getByLabel("Check module boundaries")).toBeChecked();
+  await thread
+    .getByLabel("Message")
     .fill("I need an example structure to agree on module boundaries.");
-  await task.getByRole("button", { name: "Send" }).click();
+  await thread.getByRole("button", { name: "Send" }).click();
   await expect(
-    task.getByText(
+    thread.getByText(
       "I need an example structure to agree on module boundaries.",
     ),
   ).toBeVisible();
-  await task.getByRole("button", { name: "Context and result" }).click();
+  await about.getByLabel("Result").fill("Draft: module diagram in progress");
+  await about.getByRole("button", { name: "Update" }).click();
+  await expect(about.getByRole("button", { name: "Update" })).toBeDisabled();
+  await page.getByRole("button", { name: "Settings" }).click();
   await task.getByRole("button", { name: "Need help", exact: true }).click();
   await expect(task).not.toBeVisible();
+  await back.click();
   await expect(
     page.getByText("Yerassyl: Need help with the first step."),
   ).toBeVisible();

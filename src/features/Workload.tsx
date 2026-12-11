@@ -1,4 +1,3 @@
-import { CircleAlert, ArrowUpRight } from "lucide-react";
 import type { Member, Task } from "../../shared/types";
 import { Avatar, hours, Progress } from "../components/ui";
 export function WorkloadRail({
@@ -14,7 +13,6 @@ export function WorkloadRail({
   return (
     <aside className="workload-rail">
       <h2>Team workload</h2>
-      <p className="muted">Plan for this week</p>
       <div className="workload-members">
         {members.map((m) => (
           <div key={m.id} className="load-member">
@@ -38,7 +36,6 @@ export function WorkloadRail({
       </div>
       {needingHelp.map((t) => (
         <button key={t.id} className="help-notice" onClick={() => onTask(t)}>
-          <CircleAlert size={22} />
           <div>
             <strong>Help needed now</strong>
             <p>
@@ -49,9 +46,6 @@ export function WorkloadRail({
           </div>
         </button>
       ))}
-      <p className="rail-footnote">
-        We count planned hours, not contribution or grades.
-      </p>
     </aside>
   );
 }
@@ -106,7 +100,6 @@ export function WorkloadTable({ members }: { members: Member[] }) {
         </table>
       </div>
       <div className="plain-note">
-        <ArrowUpRight size={20} />
         <p>
           If hours run short, reduce the scope, move tasks or agree on a manual
           exception. The algorithm never assigns hidden overload.

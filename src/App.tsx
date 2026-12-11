@@ -1,15 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  CalendarDays,
-  List,
-  Clock,
-  Users,
-  Equal,
-  Plus,
-  LoaderCircle,
-  ChevronDown,
-  UserPlus,
-} from "lucide-react";
+import { Caret, Plus } from "./components/icons";
 import type {
   Workspace,
   ProjectState,
@@ -18,7 +8,7 @@ import type {
   User,
 } from "../shared/types";
 import { api, ApiError, message } from "./lib/api";
-import { Button, ErrorBox, hours, Brand } from "./components/ui";
+import { Button, ErrorBox, Brand } from "./components/ui";
 import { AppShell } from "./components/AppShell";
 import { AuthScreen } from "./features/AuthScreen";
 import { ChangePasswordDialog } from "./features/ChangePasswordDialog";
@@ -29,6 +19,7 @@ import { TaskDialog } from "./features/TaskDialog";
 import { TeamPanel } from "./features/TeamPanel";
 import { Activity } from "./features/Activity";
 import { MyTasks } from "./features/MyTasks";
+import { CalendarView } from "./features/Calendar";
 import {
   CreateProject,
   CreateMilestone,
@@ -44,7 +35,8 @@ export default function App() {
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [tab, setTab] = useState("Board"),
-    [view, setView] = useState<"project" | "mine">("project");
+    [view, setView] = useState<"project" | "mine" | "calendar">("project"),
+    [calendarCreate, setCalendarCreate] = useState(0);
   const [dialog, setDialog] = useState<
       | "task"
       | "allocation"
@@ -62,7 +54,14 @@ export default function App() {
     new URLSearchParams(location.search).get("invite"),
   );
   const requests = useRef(0);
-  const pendingTask = useRef<string | null>(null);
+  // The task opened as its own page; mirrored in the address as #task/<project>/<milestone>/<task>.
+  const [pageTask, setPageTask] = useState<string | null>(null);
+  const fromHash = () => {
+    const m = location.hash.match(
+      /^#task\/([\w-]{36})\/([\w-]{36})\/([\w-]{36})$/,
+    );
+    return m ? { project: m[1], milestone: m[2], task: m[3] } : null;
+  };
   const bootstrap = useCallback(async () => {
     setError("");
     try {
@@ -88,6 +87,13 @@ export default function App() {
         }
       }
       setWorkspace(w);
+      const linked = fromHash();
+      if (linked && w.projects.some((p) => p.id === linked.project)) {
+        setProjectId(linked.project);
+        setMilestoneId(linked.milestone);
+        setPageTask(linked.task);
+        return;
+      }
       setProjectId((current) =>
         w.projects.some((p) => p.id === current)
           ? current
@@ -113,14 +119,6 @@ export default function App() {
       );
       if (seq !== requests.current) return;
       setState(s);
-      if (pendingTask.current) {
-        const found = s.tasks.find((t) => t.id === pendingTask.current);
-        if (found) {
-          setTask(found);
-          setDialog("task");
-        }
-        pendingTask.current = null;
-      }
     } catch (e) {
       if (seq === requests.current) {
         if (e instanceof ApiError && e.status === 401) {
@@ -148,6 +146,7 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [notice]);
   function selectProject(id: string) {
+    closeTask();
     setProjectId(id);
     setMilestoneId("");
     setTab("Board");
@@ -179,14 +178,48 @@ export default function App() {
     void refresh();
   }
   function openTask(t: Task) {
-    setTask(t);
-    setDialog("task");
+    setDialog(null);
+    setView("project");
+    setPageTask(t.id);
+    if (
+      t.projectId !== projectId ||
+      !state ||
+      t.milestoneId !== state.milestone.id
+    ) {
+      setProjectId(t.projectId);
+      setMilestoneId(t.milestoneId);
+    }
+    const hash = `#task/${t.projectId}/${t.milestoneId}/${t.id}`;
+    if (location.hash !== hash) history.pushState(null, "", hash);
   }
+  function closeTask() {
+    setPageTask(null);
+    if (location.hash) history.pushState(null, "", location.pathname);
+  }
+  useEffect(() => {
+    if (view !== "project") {
+      setPageTask(null);
+      if (location.hash.startsWith("#task/"))
+        history.replaceState(null, "", location.pathname);
+    }
+  }, [view]);
+  useEffect(() => {
+    const onPop = () => {
+      const linked = fromHash();
+      setPageTask(linked?.task || null);
+      if (linked) {
+        setProjectId(linked.project);
+        setMilestoneId(linked.milestone);
+      }
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
   if (initializing)
     return (
       <div className="loading-screen">
         <Brand />
-        <LoaderCircle className="spin" />
+        <span className="spinner" />
       </div>
     );
   if (!workspace)
@@ -229,20 +262,25 @@ export default function App() {
           setState(null);
         }}
         onHelp={() => setDialog("help")}
+        onCreateTask={
+          view === "calendar"
+            ? () => setCalendarCreate((n) => n + 1)
+            : state
+              ? () => {
+                  setTask(null);
+                  setDialog("task");
+                }
+              : undefined
+        }
         onChangePassword={() => setDialog("password")}
       >
-        {view === "mine" ? (
+        {view === "calendar" ? (
+          <CalendarView createSignal={calendarCreate} onNotice={setNotice} />
+        ) : view === "mine" ? (
           <MyTasks
             onOpen={(t) => {
-              pendingTask.current = t.id;
-              setView("project");
               setTab("Board");
-              if (projectId === t.projectId && milestoneId === t.milestoneId) {
-                openTask(t);
-              } else {
-                setProjectId(t.projectId);
-                setMilestoneId(t.milestoneId);
-              }
+              openTask(t);
             }}
           />
         ) : !state ? (
@@ -250,18 +288,48 @@ export default function App() {
             <ErrorBox error={error} />
             {!error && (
               <div className="loading">
-                <LoaderCircle className="spin" />
+                <span className="spinner" />
                 Loading the team workspace…
               </div>
             )}
           </div>
+        ) : pageTask ? (
+          (() => {
+            const t = state.tasks.find((x) => x.id === pageTask);
+            return t ? (
+              <TaskDialog
+                key={t.id}
+                page
+                task={t}
+                state={state}
+                user={workspace.user}
+                onClose={closeTask}
+                onSaved={() => {
+                  setNotice("Task updated");
+                  void refresh();
+                }}
+                onRefresh={() => void refresh()}
+              />
+            ) : (
+              <div className="page-content">
+                <p>This task is not in this milestone any more.</p>
+                <Button variant="secondary" onClick={closeTask}>
+                  Back to the board
+                </Button>
+              </div>
+            );
+          })()
         ) : (
           <div className="page-content">
-            <div className="project-meta">
-              <span>
-                {state.project.course}
-                {state.project.course ? " · " : ""}
-                {state.project.teamName}
+            <div className="project-head">
+              <h1>{state.milestone.title}</h1>
+              <span className="due">
+                Due{" "}
+                {new Date(state.milestone.dueDate).toLocaleDateString("en-US", {
+                  day: "numeric",
+                  month: "short",
+                  timeZone: "UTC",
+                })}
               </span>
               {state.milestones.length > 1 && (
                 <label className="milestone-picker">
@@ -276,7 +344,7 @@ export default function App() {
                       </option>
                     ))}
                   </select>
-                  <ChevronDown size={15} />
+                  <Caret size={15} />
                 </label>
               )}
               {state.role === "leader" && (
@@ -289,65 +357,6 @@ export default function App() {
                   <Plus size={17} />
                 </button>
               )}
-            </div>
-            <div className="project-title">
-              <div>
-                <h1>{state.milestone.title}</h1>
-                <p className="subtitle">
-                  Clear tasks. Fair workload. Shared result.
-                </p>
-              </div>
-              <div className="due-date">
-                <CalendarDays size={25} />
-                <div>
-                  <span>Milestone due</span>
-                  <strong>
-                    {new Date(state.milestone.dueDate).toLocaleDateString(
-                      "en-US",
-                      { day: "numeric", month: "long", timeZone: "UTC" },
-                    )}
-                  </strong>
-                </div>
-              </div>
-            </div>
-            <div className="metrics">
-              <span>
-                <List size={21} />
-                {state.tasks.length}{" "}
-                {state.tasks.length === 1 ? "task" : "tasks"}
-              </span>
-              <span>
-                <Clock size={21} />
-                {hours(state.tasks.reduce((sum, t) => sum + t.estimate, 0))} h
-                of work
-              </span>
-              <span>
-                <Users size={22} />
-                {state.members.length}{" "}
-                {state.members.length === 1 ? "member" : "members"}
-              </span>
-            </div>
-            <div className="allocation-banner">
-              <Equal size={36} strokeWidth={4} />
-              <div>
-                <strong>Start with a fair allocation</strong>
-                <p>Compare the workload with each member's available time.</p>
-              </div>
-              <Button
-                onClick={suggest}
-                busy={busy}
-                disabled={state.role !== "leader"}
-                title={
-                  state.role !== "leader"
-                    ? "The coordinator approves the allocation"
-                    : undefined
-                }
-              >
-                Allocate tasks
-              </Button>
-            </div>
-            <ErrorBox error={error} />
-            <div className="workspace-toolbar">
               <div
                 className="workspace-tabs"
                 role="tablist"
@@ -366,16 +375,29 @@ export default function App() {
                 ))}
               </div>
               <Button
-                variant="secondary"
-                onClick={() => {
-                  setTask(null);
-                  setDialog("task");
-                }}
+                onClick={suggest}
+                busy={busy}
+                disabled={state.role !== "leader"}
+                title={
+                  state.role !== "leader"
+                    ? "The coordinator approves the allocation"
+                    : undefined
+                }
               >
-                <Plus size={20} />
-                New task
+                Allocate tasks
+                {(() => {
+                  const open = state.tasks.filter(
+                    (t) => !t.assigneeId && t.status !== "done",
+                  ).length;
+                  return open ? (
+                    <span className="count" title={`${open} without anyone`}>
+                      {open}
+                    </span>
+                  ) : null;
+                })()}
               </Button>
             </div>
+            <ErrorBox error={error} />
             {tab === "Board" ? (
               <div className="board-layout">
                 <Board
@@ -409,7 +431,6 @@ export default function App() {
                   onUpdated={() => void refresh()}
                 />
                 <Button variant="ghost" onClick={() => setDialog("invite")}>
-                  <UserPlus size={17} />
                   Join another team
                 </Button>
               </>
@@ -441,6 +462,7 @@ export default function App() {
           user={workspace.user}
           onClose={() => setDialog(null)}
           onSaved={() => saved(task ? "Task updated" : "Task created")}
+          onRefresh={() => void refresh()}
         />
       )}{" "}
       {state && dialog === "allocation" && allocation && (

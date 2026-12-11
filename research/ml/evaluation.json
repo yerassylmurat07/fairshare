@@ -1,0 +1,327 @@
+{
+ "skill_titles_test.csv": {
+  "Keyword rules (before)": {
+   "accuracy": 0.40476190476190477,
+   "macroF1": 0.4297290676017509
+  },
+  "MiniLM model alone": {
+   "accuracy": 0.7142857142857143,
+   "macroF1": 0.7142335974869708
+  },
+  "Model + rules fallback (shipped)": {
+   "accuracy": 0.7261904761904762,
+   "macroF1": 0.7298930312209386
+  },
+  "confusion": {
+   "labels": [
+    "Any skill",
+    "Architecture",
+    "Backend",
+    "Frontend",
+    "Testing",
+    "Documentation",
+    "Databases"
+   ],
+   "rows": [
+    [
+     9,
+     0,
+     0,
+     0,
+     1,
+     2,
+     0
+    ],
+    [
+     1,
+     8,
+     1,
+     1,
+     0,
+     1,
+     0
+    ],
+    [
+     2,
+     1,
+     8,
+     1,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     1,
+     0,
+     8,
+     0,
+     2,
+     0
+    ],
+    [
+     1,
+     1,
+     0,
+     0,
+     9,
+     1,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0,
+     0,
+     11,
+     0
+    ],
+    [
+     1,
+     0,
+     3,
+     0,
+     0,
+     0,
+     8
+    ]
+   ]
+  },
+  "errors": [
+   {
+    "title": "whiteboard the high level design",
+    "skill": "Architecture",
+    "predicted": "Frontend"
+   },
+   {
+    "title": "how should services communicate",
+    "skill": "Architecture",
+    "predicted": "Backend"
+   },
+   {
+    "title": "draft the system overview picture",
+    "skill": "Architecture",
+    "predicted": "Documentation"
+   },
+   {
+    "title": "плана архитектуры пока нет — набросать",
+    "skill": "Architecture",
+    "predicted": "Any skill"
+   },
+   {
+    "title": "webhook from stripe",
+    "skill": "Backend",
+    "predicted": "Architecture"
+   },
+   {
+    "title": "вход через гугл",
+    "skill": "Backend",
+    "predicted": "Any skill"
+   },
+   {
+    "title": "бэк для бронирования",
+    "skill": "Backend",
+    "predicted": "Any skill"
+   },
+   {
+    "title": "구글 로그인 연동",
+    "skill": "Backend",
+    "predicted": "Frontend"
+   },
+   {
+    "title": "landing page",
+    "skill": "Frontend",
+    "predicted": "Documentation"
+   },
+   {
+    "title": "wireframes for all screens",
+    "skill": "Frontend",
+    "predicted": "Architecture"
+   },
+   {
+    "title": "лендинг",
+    "skill": "Frontend",
+    "predicted": "Any skill"
+   },
+   {
+    "title": "랜딩 페이지",
+    "skill": "Frontend",
+    "predicted": "Documentation"
+   },
+   {
+    "title": "cypress for the main flow",
+    "skill": "Testing",
+    "predicted": "Architecture"
+   },
+   {
+    "title": "제출 전에 전체 동작 확인",
+    "skill": "Testing",
+    "predicted": "Documentation"
+   },
+   {
+    "title": "버그 찾기 세션",
+    "skill": "Testing",
+    "predicted": "Any skill"
+   },
+   {
+    "title": "how to run the project section",
+    "skill": "Documentation",
+    "predicted": "Any skill"
+   },
+   {
+    "title": "postgres setup on the server",
+    "skill": "Databases",
+    "predicted": "Backend"
+   },
+   {
+    "title": "store chat messages in the db",
+    "skill": "Databases",
+    "predicted": "Backend"
+   },
+   {
+    "title": "запрос выполняется 10 секунд",
+    "skill": "Databases",
+    "predicted": "Any skill"
+   },
+   {
+    "title": "хранить сообщения в базе",
+    "skill": "Databases",
+    "predicted": "Backend"
+   },
+   {
+    "title": "look at similar apps",
+    "skill": "Any skill",
+    "predicted": "Testing"
+   },
+   {
+    "title": "print the consent forms",
+    "skill": "Any skill",
+    "predicted": "Documentation"
+   },
+   {
+    "title": "교수님 면담",
+    "skill": "Any skill",
+    "predicted": "Documentation"
+   }
+  ]
+ },
+ "skill_titles_real.csv": {
+  "Keyword rules (before)": {
+   "accuracy": 0.5882352941176471,
+   "macroF1": 0.6340136054421769
+  },
+  "MiniLM model alone": {
+   "accuracy": 0.7647058823529411,
+   "macroF1": 0.6789115646258503
+  },
+  "Model + rules fallback (shipped)": {
+   "accuracy": 0.7058823529411765,
+   "macroF1": 0.6517006802721088
+  },
+  "confusion": {
+   "labels": [
+    "Any skill",
+    "Architecture",
+    "Backend",
+    "Frontend",
+    "Testing",
+    "Documentation",
+    "Databases"
+   ],
+   "rows": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     2,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1,
+     2,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     1,
+     0,
+     3,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     1,
+     0,
+     0,
+     2,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2
+    ]
+   ]
+  },
+  "errors": [
+   {
+    "title": "Define the problem and target users",
+    "skill": "Documentation",
+    "predicted": "Backend"
+   },
+   {
+    "title": "Review existing tools",
+    "skill": "Documentation",
+    "predicted": "Any skill"
+   },
+   {
+    "title": "Define the scope of the first MVP",
+    "skill": "Architecture",
+    "predicted": "Any skill"
+   },
+   {
+    "title": "Build the interactive board and task dialogs",
+    "skill": "Frontend",
+    "predicted": "Backend"
+   },
+   {
+    "title": "Prepare the pilot protocol and tasks",
+    "skill": "Testing",
+    "predicted": "Backend"
+   }
+  ]
+ },
+ "parityMaxAbsDiff": 0.0000025245202220913754
+}

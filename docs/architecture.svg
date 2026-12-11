@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 810" width="1440" height="810">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="arrPurple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#6D28D9"/>
+    </marker>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .math { font-family: Georgia, "Times New Roman", Times, serif; font-style: italic; }
+      .fig-title { font-size: 24.5px; font-weight: 700; fill: #0F172A; letter-spacing: -0.3px; }
+      .fig-sub { font-size: 13px; font-weight: 450; fill: #475569; }
+      .sec-title { font-size: 14.5px; font-weight: 700; fill: #0F172A; }
+      .box-title { font-size: 13.5px; font-weight: 600; fill: #0F172A; }
+      .box-sub { font-size: 11px; font-weight: 450; fill: #334155; }
+      .edge-lbl { font-size: 11.5px; font-weight: 500; fill: #1E293B; }
+      .small-lbl { font-size: 11px; font-weight: 500; fill: #475569; }
+      .pill-lbl { font-size: 12px; font-weight: 550; fill: #0F172A; }
+    </style>
+  </defs>
+  <rect width="1440" height="810" fill="#FFFFFF"/>
+
+  <text x="42" y="54" class="sans fig-title">Figure 1: FairShare System &amp; On-Server Skill Classification Architecture</text>
+  <text x="42" y="76" class="sans fig-sub">Single Node.js service with React 19 SPA, Fastify 5 API, PostgreSQL (23 tables), and on-server multilingual MiniLM-L12 classifier</text>
+  <rect x="1224" y="34" width="174" height="24" rx="5" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1"/>
+  <text x="1311.0" y="50" text-anchor="middle" class="sans" font-size="11.5" font-weight="650" fill="#047857">Final Release · Dec 2026</text>
+
+  <!-- (a) Client SPA -->
+  <rect x="42" y="102" width="466" height="174" rx="12" fill="#F8FAFC" stroke="#334155" stroke-width="1.35" stroke-dasharray="6 4"/>
+  <text x="60" y="130" class="sans sec-title">(a) Client SPA (React 19 · TypeScript · src/)</text>
+  <rect x="60" y="146" width="208" height="52" rx="8" fill="#EFF6FF" stroke="#334155" stroke-width="1.3"/>
+  <text x="164.0" y="167.5" text-anchor="middle" class="sans box-title" >Board &amp; Quick Add</text>
+  <text x="164.0" y="184.5" text-anchor="middle" class="sans box-sub" >(Board.tsx · useSkillGuess.ts)</text>
+  <rect x="282" y="146" width="208" height="52" rx="8" fill="#EFF6FF" stroke="#334155" stroke-width="1.3"/>
+  <text x="386.0" y="167.5" text-anchor="middle" class="sans box-title" >Task Page &amp; Chat</text>
+  <text x="386.0" y="184.5" text-anchor="middle" class="sans box-sub" >(TaskDialog · TaskThread)</text>
+  <rect x="60" y="208" width="208" height="52" rx="8" fill="#EFF6FF" stroke="#334155" stroke-width="1.3"/>
+  <text x="164.0" y="229.5" text-anchor="middle" class="sans box-title" >Team Calendar</text>
+  <text x="164.0" y="246.5" text-anchor="middle" class="sans box-sub" >(Calendar.tsx · .ics import)</text>
+  <rect x="282" y="208" width="208" height="52" rx="8" fill="#EFF6FF" stroke="#334155" stroke-width="1.3"/>
+  <text x="386.0" y="229.5" text-anchor="middle" class="sans box-title" >Allocation &amp; Workload</text>
+  <text x="386.0" y="246.5" text-anchor="middle" class="sans box-sub" >(AllocationDialog · Workload)</text>
+
+  <!-- Arrow (a) <-> (b) -->
+  <line x1="275" y1="276" x2="275" y2="334" stroke="#334155" stroke-width="1.5" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="288" y="303" class="sans edge-lbl">HTTPS / REST (JSON)</text>
+  <text x="288" y="320" class="sans edge-lbl">+ HttpOnly session cookie</text>
+
+  <!-- (b) Fastify 5 REST API -->
+  <rect x="42" y="338" width="466" height="212" rx="12" fill="#F8FAFC" stroke="#334155" stroke-width="1.35" stroke-dasharray="6 4"/>
+  <text x="60" y="366" class="sans sec-title">(b) Fastify 5 REST API (Node.js 22 · server/)</text>
+  <rect x="60" y="378" width="430" height="34" rx="7" fill="#ECFDF5" stroke="#334155" stroke-width="1.3"/>
+  <text x="275.0" y="399.0" text-anchor="middle" class="sans pill-lbl" >Auth · CSP · Zod · Membership · 1 tx/write</text>
+  <rect x="60" y="424" width="208" height="52" rx="8" fill="#EFF6FF" stroke="#334155" stroke-width="1.3"/>
+  <text x="164.0" y="445.5" text-anchor="middle" class="sans box-title" >Projects &amp; Tasks</text>
+  <text x="164.0" y="462.5" text-anchor="middle" class="sans box-sub" >(CRUD, clear Done result gate)</text>
+  <rect x="282" y="424" width="208" height="52" rx="8" fill="#EFF6FF" stroke="#334155" stroke-width="1.3"/>
+  <text x="386.0" y="445.5" text-anchor="middle" class="sans box-title" >Fair Allocation Engine</text>
+  <text x="386.0" y="462.5" text-anchor="middle" class="sans box-sub" >(min planned/avail + row-lock 409)</text>
+  <rect x="60" y="486" width="208" height="50" rx="8" fill="#EFF6FF" stroke="#334155" stroke-width="1.3"/>
+  <text x="164.0" y="506.5" text-anchor="middle" class="sans box-title" >Task Discussion</text>
+  <text x="164.0" y="523.5" text-anchor="middle" class="sans box-sub" >(messages, sandboxed files)</text>
+  <rect x="282" y="486" width="208" height="50" rx="8" fill="#EFF6FF" stroke="#334155" stroke-width="1.3"/>
+  <text x="386.0" y="506.5" text-anchor="middle" class="sans box-title" >Calendar &amp; Privacy</text>
+  <text x="386.0" y="523.5" text-anchor="middle" class="sans box-sub" >(title-free busy blocks, .ics)</text>
+
+  <!-- Arrow (b) <-> (d) -->
+  <line x1="275" y1="550" x2="275" y2="604" stroke="#334155" stroke-width="1.5" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="288" y="582" class="sans small-lbl">Parameterised SQL (1 tx / write)</text>
+
+  <!-- (d) Transactional Storage -->
+  <rect x="42" y="608" width="466" height="166" rx="12" fill="#F8FAFC" stroke="#334155" stroke-width="1.35" stroke-dasharray="6 4"/>
+  <text x="60" y="636" class="sans sec-title">(d) Transactional Storage (PostgreSQL / PGlite · 23 tables)</text>
+  <rect x="60" y="648" width="430" height="32" rx="7" fill="#ECFDF5" stroke="#334155" stroke-width="1.3"/>
+  <text x="275.0" y="668.0" text-anchor="middle" class="sans pill-lbl" >Core: users / sessions / teams / tasks / allocations</text>
+  <rect x="60" y="688" width="430" height="32" rx="7" fill="#ECFDF5" stroke="#334155" stroke-width="1.3"/>
+  <text x="275.0" y="708.0" text-anchor="middle" class="sans box-sub" >Collaboration: comments / reactions / attachments / calendar</text>
+  <rect x="60" y="728" width="430" height="32" rx="7" fill="#F3E8FF" stroke="#6D28D9" stroke-width="1.3"/>
+  <text x="275.0" y="748.0" text-anchor="middle" class="sans pill-lbl" >ML Feedback: skill_feedback (confirmed &amp; edited labels)</text>
+
+  <!-- Top-right Evaluation Strip -->
+  <rect x="592" y="102" width="806" height="86" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.15"/>
+  <text x="608" y="123" class="sans" font-size="11.5" font-weight="700" fill="#334155">Verified Final System &amp; Classifier Evaluation (11 Dec 2026)</text>
+  <line x1="606" y1="130" x2="1384" y2="130" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="703.2" y="146" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#64748B">Held-out (n=84)</text><text x="703.2" y="166" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#0F172A">72.6% vs 40.5% rules</text><line x1="800.5" y1="132" x2="800.5" y2="176" stroke="#CBD5E1" stroke-width="1"/><text x="897.8" y="146" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#64748B">Real Boards (n=17)</text><text x="897.8" y="166" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#0F172A">76.5% model acc</text><line x1="995.0" y1="132" x2="995.0" y2="176" stroke="#CBD5E1" stroke-width="1"/><text x="1092.2" y="146" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#64748B">5-Fold CV / Parity</text><text x="1092.2" y="166" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#0F172A">78.2% · &lt; 2.5×10⁻⁶</text><line x1="1189.5" y1="132" x2="1189.5" y2="176" stroke="#CBD5E1" stroke-width="1"/><text x="1286.8" y="146" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#64748B">Server Test Suite</text><text x="1286.8" y="166" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#0F172A">25 / 25 pass</text>
+
+  <!-- Arrow (b) -> (c) -->
+  <line x1="508" y1="450" x2="588" y2="450" stroke="#334155" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="548" y="430" text-anchor="middle" class="sans edge-lbl">Inference</text>
+  <text x="548" y="445" text-anchor="middle" class="sans edge-lbl">Request</text>
+
+  <!-- (c) On-Server Multilingual Skill Classifier -->
+  <rect x="592" y="214" width="806" height="456" rx="12" fill="#F8FAFC" stroke="#334155" stroke-width="1.35" stroke-dasharray="6 4"/>
+  <text x="610" y="242" class="sans sec-title">(c) On-Server Multilingual Skill Classifier &amp; Offline Training Pipeline</text>
+
+  <!-- Inference Row (generous spacing) -->
+  <rect x="608" y="294" width="104" height="70" rx="8" fill="#FFFFFF" stroke="#334155" stroke-width="1.3"/>
+  <text x="660.0" y="324.5" text-anchor="middle" class="sans box-title" >Task Title x</text>
+  <text x="660.0" y="341.5" text-anchor="middle" class="sans box-sub" >(EN / RU)</text>
+  <line x1="712" y1="329" x2="740" y2="329" stroke="#334155" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="726" y="320" text-anchor="middle" class="math" font-size="13" fill="#0F172A">x</text>
+
+  <rect x="744" y="284" width="134" height="90" rx="8" fill="#FEF3C7" stroke="#334155" stroke-width="1.3"/>
+  <text x="871" y="297.5" text-anchor="end" class="sans" font-size="9.5" font-weight="600" fill="#64748B">[Frozen]</text>
+  <text x="811.0" y="317.0" text-anchor="middle" class="sans box-title" >MiniLM-L12-v2</text>
+  <text x="811.0" y="334.0" text-anchor="middle" class="sans box-sub" >(q8, 1-by-1,</text>
+  <text x="811.0" y="351.0" text-anchor="middle" class="sans box-sub" >no padding)</text>
+  <line x1="878" y1="329" x2="964" y2="329" stroke="#334155" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="921" y="311" text-anchor="middle" class="math" font-size="12.5" fill="#0F172A">e(x) ∈ ℝ³⁸⁴</text>
+  <text x="921" y="324" text-anchor="middle" class="sans" font-size="10" fill="#475569">(L2-norm)</text>
+
+  <!-- Linear Head -->
+  <rect x="968" y="274" width="144" height="110" rx="8" fill="#F3E8FF" stroke="#6D28D9" stroke-width="1.5"/>
+  <text x="1040" y="300" text-anchor="middle" class="sans box-title">Logistic</text>
+  <text x="1040" y="317" text-anchor="middle" class="sans box-title">Regression Head</text>
+  <text x="1040" y="337" text-anchor="middle" class="math" font-size="12.5" fill="#0F172A">(W ∈ ℝ⁷ˣ³⁸⁴, b)</text>
+  <text x="1040" y="356" text-anchor="middle" class="sans box-sub">+ Softmax</text>
+
+  <line x1="1112" y1="329" x2="1152" y2="329" stroke="#334155" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="1132" y="319" text-anchor="middle" class="math" font-size="12.5" fill="#0F172A">(ŷ, p)</text>
+
+  <!-- Decision Diamond -->
+  <polygon points="1202,285 1248,329 1202,373 1156,329" fill="#EFF6FF" stroke="#334155" stroke-width="1.35"/>
+  <text x="1202" y="333" text-anchor="middle" class="math" font-size="13" font-weight="600" fill="#0F172A">p ≥ 0.5?</text>
+
+  <!-- Branches -->
+  <path d="M 1248 329 L 1266 329 L 1266 294 L 1286 294" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
+  <text x="1266" y="285" text-anchor="middle" class="sans small-lbl">Yes</text>
+  <rect x="1290" y="266" width="94" height="56" rx="8" fill="#EFF6FF" stroke="#334155" stroke-width="1.3"/>
+  <text x="1337.0" y="289.5" text-anchor="middle" class="sans box-title" >Auto Skill</text>
+  <text x="1337.0" y="306.5" text-anchor="middle" class="sans box-sub" >Badge</text>
+
+  <path d="M 1248 329 L 1266 329 L 1266 366 L 1286 366" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
+  <text x="1266" y="385" text-anchor="middle" class="sans small-lbl">No</text>
+  <rect x="1290" y="338" width="94" height="56" rx="8" fill="#F1F5F9" stroke="#334155" stroke-width="1.3"/>
+  <text x="1337.0" y="361.5" text-anchor="middle" class="sans box-title" >Keyword</text>
+  <text x="1337.0" y="378.5" text-anchor="middle" class="sans box-sub" >Fallback</text>
+
+  <!-- Offline Training Box -->
+  <rect x="610" y="502" width="768" height="142" rx="10" fill="#FFFFFF" stroke="#475569" stroke-width="1.3" stroke-dasharray="5 4"/>
+  <text x="628" y="528" class="sans" font-size="13.5" font-weight="700" fill="#0F172A">Offline Training &amp; Parity Pipeline (research/ml/)</text>
+
+  <rect x="628" y="550" width="118" height="66" rx="8" fill="#FFFFFF" stroke="#334155" stroke-width="1.3"/>
+  <text x="687.0" y="578.5" text-anchor="middle" class="sans box-title" >350 EN/RU</text>
+  <text x="687.0" y="595.5" text-anchor="middle" class="sans box-sub" >titles (266/84)</text>
+  <line x1="746" y1="583" x2="776" y2="583" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
+  <rect x="780" y="550" width="128" height="66" rx="8" fill="#FFFFFF" stroke="#334155" stroke-width="1.3"/>
+  <text x="844.0" y="578.5" text-anchor="middle" class="sans box-title" >embed_titles.ts</text>
+  <text x="844.0" y="595.5" text-anchor="middle" class="sans box-sub" >(MiniLM-L12)</text>
+  <line x1="908" y1="583" x2="938" y2="583" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
+  <rect x="942" y="550" width="118" height="66" rx="8" fill="#FFFFFF" stroke="#334155" stroke-width="1.3"/>
+  <text x="1001.0" y="578.5" text-anchor="middle" class="sans box-title" >scikit-learn</text>
+  <text x="1001.0" y="595.5" text-anchor="middle" class="sans box-sub" >(L2, C = 100)</text>
+  <line x1="1060" y1="583" x2="1090" y2="583" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
+  <rect x="1094" y="550" width="120" height="66" rx="8" fill="#FFFFFF" stroke="#334155" stroke-width="1.3"/>
+  <text x="1154.0" y="578.5" text-anchor="middle" class="sans box-title" >Parity check</text>
+  <text x="1154.0" y="595.5" text-anchor="middle" class="sans box-sub" >(&lt; 2.5×10⁻⁶)</text>
+  <line x1="1214" y1="583" x2="1244" y2="583" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
+  <rect x="1248" y="550" width="116" height="66" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1.3"/>
+  <text x="1306.0" y="578.5" text-anchor="middle" class="sans box-title" >72.6% acc</text>
+  <text x="1306.0" y="595.5" text-anchor="middle" class="sans box-sub" >vs 40.5% rules</text>
+
+  <!-- Arrow Offline -> Head -->
+  <line x1="1040" y1="502" x2="1040" y2="388" stroke="#334155" stroke-width="1.5" marker-end="url(#arr)"/>
+  <text x="1052" y="452" class="mono" font-size="11.5" fill="#1E293B">skill-head.json</text>
+
+  <!-- Human-in-the-loop Feedback Loop from (d) skill_feedback -> (c) Offline Training -->
+  <path d="M 490 744 L 1004 744 L 1004 674" fill="none" stroke="#6D28D9" stroke-width="1.7" stroke-dasharray="6 4" marker-end="url(#arrPurple)"/>
+  <text x="760" y="734" text-anchor="middle" class="sans" font-size="12" font-weight="600" fill="#5B21B6">Human-in-the-loop Feedback (Confirm / Change → next retraining round)</text>
+</svg>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { RefreshCw, Check, AlertTriangle } from "lucide-react";
+
 import type { Allocation, ProjectState } from "../../shared/types";
 import { api, message } from "../lib/api";
 import { Modal, Button, ErrorBox, Progress, hours } from "../components/ui";
@@ -102,7 +102,6 @@ export function AllocationDialog({
       </div>
       {allocation.warnings.length > 0 && (
         <div className="warning-note">
-          <AlertTriangle size={19} />
           <div>
             {allocation.warnings.map((w, i) => (
               <p key={i}>{w}</p>
@@ -119,7 +118,6 @@ export function AllocationDialog({
       <ErrorBox error={error} />
       <div className="modal-actions">
         <Button variant="secondary" onClick={recalculate} busy={busy}>
-          <RefreshCw size={16} />
           Recalculate
         </Button>
         <div>
@@ -131,7 +129,6 @@ export function AllocationDialog({
             busy={busy}
             disabled={stale || !allocation.assignments.some((a) => a.memberId)}
           >
-            <Check size={17} />
             Approve allocation
           </Button>
         </div>

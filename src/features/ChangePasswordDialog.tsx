@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from "react";
-import { Eye, EyeOff } from "lucide-react";
+
 import {
   changePasswordSchema,
   authFieldErrors,
@@ -134,7 +134,7 @@ export function ChangePasswordDialog({
                     }))
                   }
                 >
-                  {visible[name] ? <EyeOff size={19} /> : <Eye size={19} />}
+                  {visible[name] ? "Hide" : "Show"}
                 </button>
               </div>
               {name === "newPassword" && (

@@ -1,0 +1,85 @@
+title,skill,lang
+figure out how the pieces of the app fit together,Architecture,en
+whiteboard the high level design,Architecture,en
+decide between REST and GraphQL,Architecture,en
+layered structure for the mobile app,Architecture,en
+how should services communicate,Architecture,en
+draft the system overview picture,Architecture,en
+choose framework for the project,Architecture,en
+плана архитектуры пока нет — набросать,Architecture,ru
+продумать из каких частей состоит система,Architecture,ru
+решить REST или GraphQL,Architecture,ru
+시스템 구조도 작성,Architecture,ko
+아키텍처 문서 초안,Architecture,ko
+server side for the chat,Backend,en
+hook up google login,Backend,en
+endpoint returns wrong status code,Backend,en
+make the order service send emails,Backend,en
+node backend for bookings,Backend,en
+token refresh logic,Backend,en
+webhook from stripe,Backend,en
+серверная часть для чата,Backend,ru
+вход через гугл,Backend,ru
+бэк для бронирования,Backend,ru
+채팅 서버 개발,Backend,ko
+구글 로그인 연동,Backend,ko
+landing page,Frontend,en
+the buttons look ugly on iphone,Frontend,en
+profile screen with avatar upload,Frontend,en
+react component for comments,Frontend,en
+wireframes for all screens,Frontend,en
+tailwind styling for the board,Frontend,en
+make it look nice,Frontend,en
+лендинг,Frontend,ru
+кнопки криво выглядят на айфоне,Frontend,ru
+экран профиля с аватаркой,Frontend,ru
+랜딩 페이지,Frontend,ko
+프로필 화면 디자인,Frontend,ko
+try to break the app,Testing,en
+cypress for the main flow,Testing,en
+check everything works before submission,Testing,en
+tests for the parser,Testing,en
+user testing session in the library,Testing,en
+bug bash,Testing,en
+попробовать сломать приложение,Testing,ru
+проверить что всё работает перед сдачей,Testing,ru
+тесты для парсера,Testing,ru
+제출 전에 전체 동작 확인,Testing,ko
+파서 테스트 코드,Testing,ko
+버그 찾기 세션,Testing,ko
+final paper,Documentation,en
+slides for friday,Documentation,en
+write up the results,Documentation,en
+demo video for submission,Documentation,en
+how to run the project section,Documentation,en
+midterm report draft,Documentation,en
+презентация на пятницу,Documentation,ru
+описать результаты в отчёте,Documentation,ru
+видео для сдачи,Documentation,ru
+금요일 발표 슬라이드,Documentation,ko
+중간 보고서 초안,Documentation,ko
+결과 정리해서 문서화,Documentation,ko
+tables for users and orders,Databases,en
+postgres setup on the server,Databases,en
+the query takes 10 seconds,Databases,en
+store chat messages in the db,Databases,en
+data model for bookings,Databases,en
+backup the db before demo,Databases,en
+таблицы для пользователей и заказов,Databases,ru
+запрос выполняется 10 секунд,Databases,ru
+хранить сообщения в базе,Databases,ru
+사용자 테이블 설계,Databases,ko
+쿼리 속도 개선,Databases,ko
+DB 백업,Databases,ko
+talk to the professor,Any skill,en
+team dinner after the deadline,Any skill,en
+ask users what they need,Any skill,en
+look at similar apps,Any skill,en
+figure out who does what this week,Any skill,en
+print the consent forms,Any skill,en
+поговорить с преподом,Any skill,ru
+спросить пользователей что им нужно,Any skill,ru
+посмотреть похожие приложения,Any skill,ru
+교수님 면담,Any skill,ko
+비슷한 앱 찾아보기,Any skill,ko
+이번 주 역할 분담,Any skill,ko

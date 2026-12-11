@@ -1,0 +1,267 @@
+title,skill,lang
+Design the overall system architecture,Architecture,en
+Draw the component diagram,Architecture,en
+Split the app into modules,Architecture,en
+Decide how frontend and backend talk to each other,Architecture,en
+Choose the tech stack for the project,Architecture,en
+Write an architecture decision record for the queue,Architecture,en
+Plan the folder structure of the repo,Architecture,en
+Define boundaries between services,Architecture,en
+Sketch the data flow between parts of the system,Architecture,en
+Compare monolith and microservices for our case,Architecture,en
+Design the plugin interface,Architecture,en
+Agree on the API contract between teams,Architecture,en
+Make a sequence diagram for checkout,Architecture,en
+Pick a state management approach,Architecture,en
+Plan how the system scales to more users,Architecture,en
+Design the event flow for notifications,Architecture,en
+Define the layers of the application,Architecture,en
+Review the system design with the team,Architecture,en
+Create the C4 context diagram,Architecture,en
+Decide where caching should live,Architecture,en
+Outline the deployment topology,Architecture,en
+Map dependencies between modules,Architecture,en
+Спроектировать архитектуру системы,Architecture,ru
+Нарисовать диаграмму компонентов,Architecture,ru
+Разбить приложение на модули,Architecture,ru
+Выбрать стек технологий,Architecture,ru
+Описать взаимодействие фронтенда и бэкенда,Architecture,ru
+Продумать структуру проекта,Architecture,ru
+Составить схему потоков данных,Architecture,ru
+Определить границы сервисов,Architecture,ru
+Сделать диаграмму последовательности для оплаты,Architecture,ru
+시스템 아키텍처 설계하기,Architecture,ko
+컴포넌트 다이어그램 그리기,Architecture,ko
+모듈 구조 나누기,Architecture,ko
+기술 스택 선정,Architecture,ko
+서비스 간 경계 정의,Architecture,ko
+Build the login API,Backend,en
+Implement user registration on the server,Backend,en
+Add an endpoint for creating projects,Backend,en
+Set up the Express server,Backend,en
+Write the business logic for task assignment,Backend,en
+Add JWT authentication,Backend,en
+Connect the payment gateway,Backend,en
+Implement password reset emails,Backend,en
+Create REST routes for comments,Backend,en
+Handle file uploads on the server,Backend,en
+Add rate limiting to the API,Backend,en
+Integrate the weather API,Backend,en
+Write a cron job that sends reminders,Backend,en
+Validate request bodies on the server,Backend,en
+Implement the search endpoint,Backend,en
+Add WebSocket notifications,Backend,en
+Deploy the backend to the VPS,Backend,en
+Fix the 500 error on order creation,Backend,en
+Cache API responses with Redis,Backend,en
+Implement role permissions in the API,Backend,en
+Add pagination to the list endpoint,Backend,en
+Set up the Flask app,Backend,en
+Write the GraphQL resolvers,Backend,en
+Make the server send push notifications,Backend,en
+Сделать API для входа,Backend,ru
+Реализовать регистрацию на сервере,Backend,ru
+Добавить эндпоинт для создания задач,Backend,ru
+Настроить сервер на Node.js,Backend,ru
+Подключить авторизацию через JWT,Backend,ru
+Написать бизнес-логику распределения,Backend,ru
+Интегрировать платёжную систему,Backend,ru
+Добавить загрузку файлов на сервер,Backend,ru
+Задеплоить бэкенд на сервер,Backend,ru
+Исправить ошибку 500 при создании заказа,Backend,ru
+로그인 API 구현,Backend,ko
+서버에 회원가입 기능 추가,Backend,ko
+REST API 엔드포인트 만들기,Backend,ko
+백엔드 서버 배포,Backend,ko
+JWT 인증 적용,Backend,ko
+결제 API 연동,Backend,ko
+Build the login screen,Frontend,en
+Make the dashboard page responsive,Frontend,en
+Style the task cards,Frontend,en
+Create the navigation bar,Frontend,en
+Implement the settings page in React,Frontend,en
+Add dark mode to the UI,Frontend,en
+Build the signup form with validation,Frontend,en
+Make a clickable prototype in Figma,Frontend,en
+Fix the layout on mobile,Frontend,en
+Add loading spinners and empty states,Frontend,en
+Build the calendar view,Frontend,en
+Animate the modal opening,Frontend,en
+Create reusable button components,Frontend,en
+Show errors next to form fields,Frontend,en
+Connect the profile page to the API,Frontend,en
+Make the table sortable,Frontend,en
+Design the home screen mockup,Frontend,en
+Improve accessibility of the menu,Frontend,en
+Build the drag and drop board,Frontend,en
+Fix the CSS overflow on small screens,Frontend,en
+Add charts to the statistics page,Frontend,en
+Translate the interface texts,Frontend,en
+Polish the onboarding screens,Frontend,en
+Make the app icons and favicon,Frontend,en
+Сверстать страницу входа,Frontend,ru
+Сделать адаптивную главную страницу,Frontend,ru
+Нарисовать макет экрана в Figma,Frontend,ru
+Сделать форму регистрации,Frontend,ru
+Добавить тёмную тему в интерфейс,Frontend,ru
+Исправить вёрстку на телефоне,Frontend,ru
+Сделать компонент модального окна на React,Frontend,ru
+Подключить страницу профиля к API,Frontend,ru
+Добавить графики на страницу статистики,Frontend,ru
+Улучшить дизайн карточек задач,Frontend,ru
+로그인 화면 만들기,Frontend,ko
+메인 페이지 반응형으로 수정,Frontend,ko
+피그마로 화면 시안 만들기,Frontend,ko
+회원가입 폼 구현,Frontend,ko
+다크 모드 UI 추가,Frontend,ko
+모바일 레이아웃 수정,Frontend,ko
+Write unit tests for the allocation algorithm,Testing,en
+Add end-to-end tests for signup,Testing,en
+Test the app on different phones,Testing,en
+Find and report bugs before the demo,Testing,en
+Set up Jest,Testing,en
+Write integration tests for the API,Testing,en
+Check that the login works with wrong passwords,Testing,en
+Run a usability test with two classmates,Testing,en
+Measure test coverage,Testing,en
+Reproduce the crash on Android,Testing,en
+Write a test plan for the release,Testing,en
+Verify the fixes from last sprint,Testing,en
+Load test the server,Testing,en
+Set up CI to run tests on every push,Testing,en
+Test edge cases for empty input,Testing,en
+Do a QA pass on the checkout flow,Testing,en
+Check the site in Safari and Firefox,Testing,en
+Write Playwright tests for the board,Testing,en
+Make sure the form rejects invalid emails,Testing,en
+Regression test after the refactor,Testing,en
+Review the pull request and try it locally,Testing,en
+Test accessibility with a screen reader,Testing,en
+Написать юнит-тесты для алгоритма,Testing,ru
+Протестировать приложение на разных телефонах,Testing,ru
+Найти баги перед демо,Testing,ru
+Проверить что вход работает с неправильным паролем,Testing,ru
+Написать интеграционные тесты для API,Testing,ru
+Провести юзабилити-тестирование с одногруппниками,Testing,ru
+Настроить CI для автотестов,Testing,ru
+Проверить исправления прошлого спринта,Testing,ru
+Составить тест-план,Testing,ru
+Воспроизвести падение на Android,Testing,ru
+알고리즘 단위 테스트 작성,Testing,ko
+회원가입 E2E 테스트 추가,Testing,ko
+여러 기기에서 앱 테스트,Testing,ko
+데모 전에 버그 찾기,Testing,ko
+API 통합 테스트 작성,Testing,ko
+사용성 테스트 진행,Testing,ko
+Write the final report,Documentation,en
+Prepare the presentation slides,Documentation,en
+Update the README,Documentation,en
+Record the demo video,Documentation,en
+Write the user guide,Documentation,en
+Document the API endpoints,Documentation,en
+Write meeting notes for Monday,Documentation,en
+Make the project poster,Documentation,en
+Write the introduction section,Documentation,en
+Prepare speaker notes for the talk,Documentation,en
+Summarise the user interviews in the report,Documentation,en
+Write the installation instructions,Documentation,en
+Proofread the report,Documentation,en
+Format the references in APA,Documentation,en
+Write the conclusion and future work,Documentation,en
+Create the pitch deck,Documentation,en
+Write the weekly progress update for the professor,Documentation,en
+Add screenshots to the documentation,Documentation,en
+Write the AI usage statement,Documentation,en
+Translate the report into English,Documentation,en
+Write release notes,Documentation,en
+Prepare the final presentation and rehearse,Documentation,en
+Написать итоговый отчёт,Documentation,ru
+Подготовить слайды для презентации,Documentation,ru
+Обновить README,Documentation,ru
+Записать видео с демо,Documentation,ru
+Написать инструкцию для пользователя,Documentation,ru
+Задокументировать API,Documentation,ru
+Оформить список литературы,Documentation,ru
+Написать введение к курсовой,Documentation,ru
+Сделать постер проекта,Documentation,ru
+Вычитать отчёт перед сдачей,Documentation,ru
+최종 보고서 작성,Documentation,ko
+발표 자료 준비,Documentation,ko
+README 업데이트,Documentation,ko
+데모 영상 촬영,Documentation,ko
+사용자 가이드 작성,Documentation,ko
+회의록 작성,Documentation,ko
+Design the database schema,Databases,en
+Write SQL queries for the report page,Databases,en
+Create the ER diagram,Databases,en
+Add indexes to speed up search,Databases,en
+Write a migration for the new column,Databases,en
+Set up PostgreSQL,Databases,en
+Normalize the tables,Databases,en
+Seed the database with sample data,Databases,en
+Set up daily database backups,Databases,en
+Add foreign keys and constraints,Databases,en
+Optimise the slow query on orders,Databases,en
+Model users teams and memberships tables,Databases,en
+Move data from MySQL to Postgres,Databases,en
+Write stored procedures for statistics,Databases,en
+Configure the MongoDB collections,Databases,en
+Clean up duplicate rows in the users table,Databases,en
+Design tables for the booking system,Databases,en
+Check database constraints for overbooking,Databases,en
+Write the SQL for monthly reports,Databases,en
+Set up Prisma models,Databases,en
+Export the dataset to CSV from the database,Databases,en
+Restore the database from backup,Databases,en
+Спроектировать схему базы данных,Databases,ru
+Написать SQL-запросы для отчётов,Databases,ru
+Нарисовать ER-диаграмму,Databases,ru
+Добавить индексы в таблицы,Databases,ru
+Написать миграцию для новой колонки,Databases,ru
+Настроить PostgreSQL,Databases,ru
+Нормализовать таблицы,Databases,ru
+Заполнить базу тестовыми данными,Databases,ru
+Настроить резервное копирование базы,Databases,ru
+Оптимизировать медленный запрос,Databases,ru
+데이터베이스 스키마 설계,Databases,ko
+SQL 쿼리 작성,Databases,ko
+ER 다이어그램 그리기,Databases,ko
+테이블에 인덱스 추가,Databases,ko
+DB 마이그레이션 작성,Databases,ko
+데이터베이스 백업 설정,Databases,ko
+Book a room for the team meeting,Any skill,en
+Meet the professor about the topic,Any skill,en
+Interview five potential users,Any skill,en
+Collect feedback from classmates,Any skill,en
+Buy materials for the prototype,Any skill,en
+Organise the kickoff meeting,Any skill,en
+Research competitor apps,Any skill,en
+Fill in the peer evaluation form,Any skill,en
+Send the survey to the class group chat,Any skill,en
+Agree on team rules,Any skill,en
+Schedule weekly syncs,Any skill,en
+Ask the TA about the deadline,Any skill,en
+Brainstorm project ideas,Any skill,en
+Find a client for the project,Any skill,en
+Plan the next sprint,Any skill,en
+Set up the team group chat,Any skill,en
+Get permission to use the lab,Any skill,en
+Choose the project name,Any skill,en
+Read the assignment requirements,Any skill,en
+Split the budget,Any skill,en
+Забронировать аудиторию для встречи,Any skill,ru
+Встретиться с преподавателем по теме,Any skill,ru
+Опросить пять пользователей,Any skill,ru
+Собрать отзывы одногруппников,Any skill,ru
+Купить материалы для прототипа,Any skill,ru
+Организовать первую встречу команды,Any skill,ru
+Изучить приложения конкурентов,Any skill,ru
+Заполнить форму взаимной оценки,Any skill,ru
+Придумать название проекта,Any skill,ru
+Спланировать следующий спринт,Any skill,ru
+팀 회의실 예약,Any skill,ko
+교수님과 주제 상담,Any skill,ko
+사용자 인터뷰 진행,Any skill,ko
+경쟁 앱 조사,Any skill,ko
+팀 규칙 정하기,Any skill,ko
+다음 스프린트 계획,Any skill,ko

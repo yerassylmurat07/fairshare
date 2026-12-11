@@ -7,12 +7,27 @@ import { authGuard } from "./auth.js";
 import { uid, param, skills, event } from "./projects.js";
 import { lockTeam, state } from "./workspace.js";
 import { camel, HttpError } from "./security.js";
+import { predictSkill } from "./skill-model.js";
+
+async function feedback(
+  tx: Sql,
+  user: string,
+  title: string,
+  suggested: string,
+  chosen: string,
+) {
+  await tx.query(
+    "INSERT INTO skill_feedback(id,user_id,title,suggested,chosen) VALUES($1,$2,$3,$4,$5)",
+    [randomUUID(), user, title, suggested, chosen],
+  );
+}
 
 const fields = z.object({
   title: z.string().trim().min(3).max(120),
-  goal: z.string().trim().min(3).max(800),
-  firstStep: z.string().trim().min(3).max(800),
-  deliverable: z.string().trim().min(3).max(800),
+  // Only the title is needed to start; the rest can be added later.
+  goal: z.string().trim().max(800),
+  firstStep: z.string().trim().max(800),
+  deliverable: z.string().trim().max(800),
   estimate: z.number().positive().max(100).multipleOf(0.25),
   skill: z.enum(skills),
   dependencyId: z.string().uuid().nullable(),
@@ -33,21 +48,112 @@ async function dependency(tx: Sql, task: Task, dep: string | null) {
 export async function taskRoutes(app: FastifyInstance, db: Database) {
   const guard = authGuard(db);
 
+  // Board order is shared by the team and is only cosmetic, so any member may
+  // drag a sticky note up or down; it does not touch the task version.
+  app.put(
+    "/api/projects/:id/tasks/order",
+    { preHandler: guard },
+    async (req) => {
+      const projectId = param(req);
+      const { milestoneId, ids } = z
+        .object({
+          milestoneId: z.string().uuid(),
+          ids: z.array(z.string().uuid()).min(1).max(300),
+        })
+        .parse(req.body);
+      if (new Set(ids).size !== ids.length)
+        throw new HttpError(400, "Each task may appear once.");
+      return db.transaction(async (tx) => {
+        await lockTeam(tx, uid(req), projectId);
+        const { rows } = await tx.query(
+          "SELECT id FROM tasks WHERE project_id=$1 AND milestone_id=$2 AND id = ANY($3::uuid[])",
+          [projectId, milestoneId, ids],
+        );
+        if (rows.length !== ids.length)
+          throw new HttpError(400, "Every task must belong to this milestone.");
+        await tx.query(
+          "UPDATE tasks t SET position=o.ord FROM unnest($1::uuid[]) WITH ORDINALITY AS o(id,ord) WHERE t.id=o.id",
+          [ids],
+        );
+        return { ok: true };
+      });
+    },
+  );
+
+  // Anyone on the team can confirm an automatic skill or replace it.
+  app.post(
+    "/api/projects/:id/tasks/:taskId/skill",
+    { preHandler: guard },
+    async (req) => {
+      const projectId = param(req);
+      const taskId = z
+        .string()
+        .uuid()
+        .parse((req.params as { taskId: string }).taskId);
+      const { skill } = z.object({ skill: z.enum(skills) }).parse(req.body);
+      return db.transaction(async (tx) => {
+        await lockTeam(tx, uid(req), projectId);
+        const { rows } = await tx.query(
+          "SELECT * FROM tasks WHERE id=$1 AND project_id=$2 FOR UPDATE",
+          [taskId, projectId],
+        );
+        if (!rows[0]) throw new HttpError(404, "Task not found.");
+        const old = camel<Task>(rows[0]);
+        if (old.skillSource === "auto")
+          await feedback(tx, uid(req), old.title, old.skill, skill);
+        await tx.query(
+          "UPDATE tasks SET skill=$2,skill_source='confirmed',skill_checked_by=$3,version=version+1 WHERE id=$1",
+          [taskId, skill, uid(req)],
+        );
+        await tx.query(
+          "UPDATE milestones SET revision=revision+1 WHERE id=$1",
+          [old.milestoneId],
+        );
+        await event(
+          tx,
+          projectId,
+          uid(req),
+          skill === old.skill ? "task.skill_confirmed" : "task.skill_changed",
+          { id: taskId, title: old.title, from: old.skill, to: skill },
+        );
+        return { ok: true };
+      });
+    },
+  );
+
+  // Live suggestion while the user types a title.
+  app.get("/api/skills/suggest", { preHandler: guard }, async (req) => {
+    const { title } = z
+      .object({ title: z.string().max(200).default("") })
+      .parse(req.query);
+    return predictSkill(title);
+  });
+
   app.post("/api/projects/:id/tasks", { preHandler: guard }, async (req) => {
     const projectId = param(req);
     const data = fields
       .extend({
         milestoneId: z.string().uuid(),
+        goal: fields.shape.goal.default(""),
+        firstStep: fields.shape.firstStep.default(""),
+        deliverable: fields.shape.deliverable.default(""),
+        estimate: fields.shape.estimate.default(2),
+        skill: fields.shape.skill.optional(),
         dependencyId: fields.shape.dependencyId.default(null),
       })
       .parse(req.body);
+    const guess = await predictSkill(data.title);
+    const skill = data.skill ?? guess.skill;
     return db.transaction(async (tx) => {
       await lockTeam(tx, uid(req), projectId);
+      // A person overriding the suggestion is a labelled example for retraining.
+      if (data.skill && data.skill !== guess.skill)
+        await feedback(tx, uid(req), data.title, guess.skill, data.skill);
       const s = await state(tx, uid(req), projectId, data.milestoneId);
       const id = randomUUID();
       await dependency(tx, { id, projectId } as Task, data.dependencyId);
       await tx.query(
-        "INSERT INTO tasks(id,project_id,milestone_id,title,goal,first_step,deliverable,estimate,skill,dependency_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",
+        "INSERT INTO tasks(id,project_id,milestone_id,title,goal,first_step,deliverable,estimate,skill,dependency_id,skill_source,skill_confidence,skill_checked_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)",
         [
           id,
           projectId,
@@ -57,8 +163,15 @@ export async function taskRoutes(app: FastifyInstance, db: Database) {
           data.firstStep,
           data.deliverable,
           data.estimate,
-          data.skill,
+          skill,
           data.dependencyId,
+          data.skill ? "manual" : "auto",
+          data.skill
+            ? null
+            : guess.source === "model"
+              ? guess.confidence
+              : null,
+          data.skill ? uid(req) : null,
         ],
       );
       await tx.query("UPDATE milestones SET revision=revision+1 WHERE id=$1", [
@@ -173,7 +286,7 @@ export async function taskRoutes(app: FastifyInstance, db: Database) {
         if (task.status === "done" && task.evidence.length < 10)
           throw new HttpError(
             400,
-            "Add a link or a description of the result (at least 10 characters).",
+            "To finish this task, write what was done in the Result box on the task page (a link or at least 10 characters), then move it to Done.",
           );
         if (task.status === "done" && task.helpReason)
           throw new HttpError(
@@ -184,7 +297,9 @@ export async function taskRoutes(app: FastifyInstance, db: Database) {
           `UPDATE tasks SET title=$2,goal=$3,first_step=$4,deliverable=$5,estimate=$6,skill=$7,assignee_id=$8,status=$9,help_reason=$10,evidence=$11,dependency_id=$12,version=version+1,
    started_at=CASE WHEN $9='in_progress' THEN COALESCE(started_at,now()) ELSE started_at END,
    first_evidence_at=CASE WHEN length($11)>=10 THEN COALESCE(first_evidence_at,now()) ELSE first_evidence_at END,
-   done_at=CASE WHEN $9='done' THEN now() ELSE NULL END WHERE id=$1`,
+   done_at=CASE WHEN $9='done' THEN now() ELSE NULL END,
+   skill_source=CASE WHEN $7<>skill THEN 'manual' ELSE skill_source END,
+   skill_checked_by=CASE WHEN $7<>skill THEN $13::uuid ELSE skill_checked_by END WHERE id=$1`,
           [
             taskId,
             task.title,
@@ -198,6 +313,7 @@ export async function taskRoutes(app: FastifyInstance, db: Database) {
             task.helpReason,
             task.evidence,
             task.dependencyId,
+            uid(req),
           ],
         );
         await tx.query(

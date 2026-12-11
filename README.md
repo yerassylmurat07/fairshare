@@ -1,33 +1,33 @@
 # FairShare
 
-A web app that helps student teams split a course milestone into clear tasks, share the work by declared hours and skills, and see early when someone is stuck.
+A web app that helps student teams split a course milestone into clear tasks, share the work fairly by declared hours and skills, discuss tasks in place, and coordinate schedules without exposing private calendar titles.
 
-## For ISE4133 reviewers
+## For ISE4133 reviewers (Final Release)
 
 | | |
 | --- | --- |
-| Course | ISE4133 Software Engineering, Fall 2026, team midterm |
+| Course | ISE4133 Software Engineering, Fall 2026 — Final Submission |
 | Team ID | 3 |
-| Team | Yerassyl Murat (architecture, backend, deployment), Kamchieva Sezim (frontend), Tursunbekova Suusar (database) |
-| Submitted version | tag [`midterm-v1`](https://github.com/yerassylmurat07/fairshare/tree/midterm-v1) |
-| Live app | https://fairshare.15.235.192.28.sslip.io (register a new account; demo mode is off) |
+| Team | Yerassyl Murat (architecture, backend, ML classifier), Kamchieva Sezim (frontend), Tursunbekova Suusar (database, calendar) |
+| Version | Final (`FairShare_final.zip`, verified 11 Dec 2026) |
+| Repository | https://github.com/yerassylmurat07/fairshare |
 | Run locally | `npm ci && npm run build && npm start`, open http://localhost:3000, press **Open demo** |
-| Evidence for the report | [`submission/evidence/`](submission/evidence): test logs, live checks, screenshots, user feedback |
+| Architecture | [`docs/architecture.md`](docs/architecture.md) and [`docs/architecture.svg`](docs/architecture.svg) |
+| ML evaluation | [`research/ml/README.md`](research/ml/README.md) and [`research/ml/evaluation.md`](research/ml/evaluation.md) |
 | AI use | [`AI_USAGE.md`](AI_USAGE.md) |
 
 Where to look first:
 
-- Allocation algorithm: [`server/allocation.ts`](server/allocation.ts) and [docs/allocation.md](docs/allocation.md)
-- Transactional approval: [`server/allocations.ts`](server/allocations.ts)
-- Database schema: [`server/schema.sql`](server/schema.sql)
-- Board and task dialog: [`src/features/Board.tsx`](src/features/Board.tsx), [`src/features/TaskDialog.tsx`](src/features/TaskDialog.tsx)
-- Architecture overview: [docs/architecture.md](docs/architecture.md)
-
-The interface is in English. Tasks, accounts, sessions, discussions and votes are stored in PostgreSQL. The live instance is a systemd service behind an Nginx HTTPS proxy, deployed with `bash deploy/push.sh <ssh-host>`; see the [VPS guide](deploy/README.md).
+- Allocation algorithm & transactional approval: [`server/allocation.ts`](server/allocation.ts), [`server/allocations.ts`](server/allocations.ts)
+- On-server skill classifier & offline training pipeline: [`server/skill-model.ts`](server/skill-model.ts), [`server/skill-head.json`](server/skill-head.json), [`research/ml/`](research/ml/)
+- Task discussions & sandboxed file attachments: [`server/discussion.ts`](server/discussion.ts), [`src/features/TaskThread.tsx`](src/features/TaskThread.tsx)
+- Private team calendar & `.ics` import: [`server/calendar.ts`](server/calendar.ts), [`server/ical.ts`](server/ical.ts), [`src/features/Calendar.tsx`](src/features/Calendar.tsx)
+- Database schema (23 tables): [`server/schema.sql`](server/schema.sql)
+- Sticky-note board, quick add & task page: [`src/features/Board.tsx`](src/features/Board.tsx), [`src/features/TaskDialog.tsx`](src/features/TaskDialog.tsx)
 
 ## Getting started
 
-Requires Node.js 22.12 or later. The original development build was verified on Node.js 24.19.0; the VPS runs Node.js 22.22.1.
+Requires Node.js 22.12 or later.
 
 ```bash
 npm ci
@@ -35,7 +35,9 @@ npm run build
 npm start
 ```
 
-Open **http://localhost:3000** and select **Open demo**, or register your own team. Embedded PostgreSQL through PGlite automatically creates `.data/postgres`. Local startup requires no Docker, API keys, or cloud account. Data survives restarts. Only one server process may use a given PGlite directory.
+Open **http://localhost:3000** and select **Open demo**, or register your own team. Embedded PostgreSQL through PGlite automatically creates `.data/postgres`. Local startup requires no Docker, external API keys, or cloud account. Data survives restarts.
+
+On first startup, the multilingual skill model (`Xenova/paraphrase-multilingual-MiniLM-L12-v2`, ~130 MB) downloads once into the local cache and loads in the background. While it loads (or if you start with `SKILL_MODEL=off npm start`), keyword rules handle suggestions immediately without blocking the UI.
 
 For development:
 
@@ -43,48 +45,17 @@ For development:
 npm run dev
 ```
 
-Frontend: http://localhost:5173. API: http://localhost:3000. Do not run `start` and `dev` against the same database and port at the same time.
+Frontend: http://localhost:5173. API: http://localhost:3000.
 
 ## Implemented features
 
-- Registration, login, logout, and server-side HttpOnly sessions.
-- Password change from the navigation menu, with current-password verification and new-password confirmation. Other sessions are revoked; the current browser receives a fresh session. Shared demo accounts cannot change their password while demo mode is enabled.
-- Accessible authentication forms with inline errors, password visibility, password-manager autofill, and retained non-secret fields when switching modes. Registration by invitation joins the existing team without creating a separate team.
-- Teams and single-use invitations valid for 24 hours; a user can join multiple teams.
-- Multiple projects and weekly milestones, with a user's availability shared across projects.
-- Tasks with a goal, first step, expected deliverable, estimated hours, and required skill.
-- Allocation proposals, explanations for each assignment, and coordinator approval after team discussion.
-- Weekly unfinished workload across all projects; assignments for work in progress remain unchanged.
-- A task board, personal tasks, manual assignment with explicit exception confirmation, and dependency cycle protection.
-- One-click help requests; completing a task requires a result description or link.
-- Task discussions, checklists, shared links, decision proposals, voting, and recorded outcomes.
-- An activity log and responsive interface. Team changes refresh every 15 seconds and when the window regains focus.
-
-## Architecture documentation
-
-- [Architecture and technology choices](docs/architecture.md)
-- [Extended feature catalog](docs/features.md)
-- [Allocation algorithm](docs/allocation.md)
-- [Data model and permissions](docs/data-and-security.md)
-- [Roadmap and hypothesis validation](docs/roadmap.md)
-- [API contract](contracts/openapi.yaml)
-- [Sources and design decisions](docs/sources.md)
-- [Visual specification](docs/design-system.md)
-
-Diagrams are in `diagrams/`. The executable database schema is `server/schema.sql`.
-
-For a single-document version, use the [PDF](FairShare-architecture.pdf) or the [self-contained HTML](FairShare-architecture.html).
-
-To regenerate the documentation, install the optional Python packages `reportlab` and `PyYAML`, and Graphviz. These tools are not required to run the application.
-
-```bash
-python3 tools/create-contract.py
-dot -Tsvg diagrams/containers.dot -o diagrams/containers.svg
-dot -Tpng diagrams/containers.dot -o diagrams/containers.png
-python3 tools/export-docs.py
-```
-
-The exporter uses DejaVu Sans fonts from `/usr/share/fonts/truetype/dejavu` by default. Set `FAIRSHARE_FONT_DIR` to a directory containing `DejaVuSans.ttf`, `DejaVuSans-Bold.ttf`, and `DejaVuSans-Oblique.ttf` on other systems.
+- **Auth & Teams**: Registration, login, logout, password change, HttpOnly sessions, and single-use 24-hour team invitations.
+- **Sticky-Note Board & Quick Add**: Drag-and-drop columns, title-only quick add, and clear guidance when moving a task to Done without a recorded result.
+- **On-Server Multilingual Skill Classifier**: Predicts required skill in EN/RU using frozen `MiniLM-L12-v2` (q8, single-item) embeddings and a logistic-regression head (`72.6%` held-out accuracy vs `40.5%` rules; TS/Python parity `< 2.5e-6`), with keyword fallback and `skill_feedback` logging for future retraining.
+- **Fair Allocation**: Scarcest-skill ordering, planned/available ratio balancing across all projects, stretch "learning skill" fallback, transparent "Why" explanations, and row-locked single-transaction approval (`409 Conflict` on stale revisions).
+- **Task Page & Discussions**: Per-task chat with `@mentions`, reactions, unread counts, sandboxed file attachments, description, and result box side by side.
+- **Team Calendar & Privacy**: Personal timetable, Google Calendar link / `.ics` import, teammate busy blocks shown without event titles, and automatic team free slots.
+- **Workload & My Tasks**: Weekly planned vs available hours across all of a member's projects.
 
 ## Verification
 
@@ -94,30 +65,16 @@ npm test
 npm run build
 ```
 
-Tests use a separate in-memory PostgreSQL database and do not change your local data. They cover allocation, the main API lifecycle, team permissions, single-use invitations, conflicts, discussions, checklists, and voting.
+All **25/25** automated server, allocation, auth, calendar, discussion, and ML parity tests pass on a clean install (`SKILL_MODEL=off npm test` runs fully offline in under 10 seconds). Retraining and evaluating the classifier is documented in [`research/ml/README.md`](research/ml/README.md).
 
-Additional checks cover persistence after reopening PostgreSQL, dependency preservation during partial task edits, allocation invalidation when another project's workload changes, authentication validation, session rotation and expiry, legacy passwords, atomic invitation registration, a shared authentication rate limit, password changes, and concurrent stale logins. All 16 automated tests passed on October 24, 2026 (`submission/evidence/tests.txt`).
+## External PostgreSQL & production
 
-Browser scenarios:
-
-```bash
-npm run test:e2e
-```
-
-Tests use system Chromium when available, otherwise Playwright's browser. If needed, install it with `npx playwright install chromium`. You can also set `CHROMIUM_PATH`. Tests start a separate in-memory database and local server. They cover the desktop workflow, a second participant joining and voting, and the mobile interface.
-
-All six browser scenarios passed on October 24, 2026 (`submission/evidence/e2e.txt`). They also cover registration/login/logout, session persistence after reload, password visibility, inline validation, mobile recovery from a network error, and changing the password while another browser is signed in. Historical live VPS checks verified HTTPS registration, secure sessions, task creation, persistence across restarts and release rollbacks, and backup restoration into a separate PostgreSQL database; local changes require a separate deployment.
-
-## External PostgreSQL
-
-When `DATABASE_URL` is set, the server automatically uses the `pg` adapter. Supply the connection string through your environment's secret management. Configure TLS as required by your provider, keeping certificate verification enabled. The SQL schema uses standard PostgreSQL constraints; the database must not contain unrelated tables with the same names.
-
-For external hosting, set `NODE_ENV=production`, `ENABLE_DEMO=false`, and `APP_ORIGIN` to the application's exact HTTPS origin. Place the server behind an HTTPS proxy. Production sessions use Secure cookies, and demo login is disabled by default. Local `.env` files are not loaded automatically: provide variables through a process manager or run `node --env-file=.env --import tsx server/index.ts`.
-
-The deployed VPS uses a local PostgreSQL Unix socket with peer authentication, as documented in the [VPS guide](deploy/README.md).
+When `DATABASE_URL` is set, the server automatically uses `pg` instead of embedded PGlite. For production hosting, set `NODE_ENV=production`, `ENABLE_DEMO=false`, and `APP_ORIGIN` to the exact HTTPS origin behind Nginx. See [`deploy/README.md`](deploy/README.md).
 
 ## Current limitations
 
-Login does not verify email ownership; password recovery is not implemented. There is no email delivery, file upload, push notification delivery, or WebSocket synchronization. Voting supports discussion; the coordinator records the final decision manually. A milestone covers one selected week; estimates use 0.25-hour increments. The allocation heuristic does not guarantee a globally optimal plan or eliminate inactivity.
-
-Demo accounts exist only when demo mode is enabled. To test the participant role locally, use `suusar@fairshare.demo` or `sezim@fairshare.demo` with password `FairShare-demo-2026!`. These are educational credentials. Use a separate clean PostgreSQL database and disable demo mode for external hosting.
+- Moving cards on the board uses mouse or touch; keyboard users change status inside Task Settings.
+- The classifier was trained on 266 titles (350 total + 17 real project titles), so Databases can overlap with Backend and high-level planning titles can default to "Any skill".
+- Availability is entered per week and is not yet automatically reduced by calendar busy blocks.
+- Playwright E2E scenarios were updated for the new task page layout and require `npx playwright install chromium` before running `npm run test:e2e`.
+- Demo accounts (`suusar@fairshare.demo` / `sezim@fairshare.demo`, password `FairShare-demo-2026!`) are enabled only in local demo mode.

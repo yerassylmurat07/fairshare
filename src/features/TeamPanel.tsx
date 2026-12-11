@@ -1,12 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import {
-  Link,
-  Plus,
-  ThumbsUp,
-  ThumbsDown,
-  Check,
-  Settings2,
-} from "lucide-react";
+import { Plus } from "../components/icons";
 import type { ProjectState, User } from "../../shared/types";
 import { api, message } from "../lib/api";
 import { Avatar, Button, ErrorBox, Modal, hours } from "../components/ui";
@@ -112,7 +105,6 @@ export function TeamPanel({
             setDialog("availability");
           }}
         >
-          <Settings2 size={17} />
           My availability
         </Button>
       </div>
@@ -179,7 +171,6 @@ export function TeamPanel({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Link size={20} />
                 <div>
                   <strong>{r.title}</strong>
                   <small>{r.author}</small>
@@ -232,7 +223,6 @@ export function TeamPanel({
                       )
                     }
                   >
-                    <ThumbsUp size={15} />
                     For · {d.yes}
                   </button>
                   <button
@@ -246,7 +236,6 @@ export function TeamPanel({
                       )
                     }
                   >
-                    <ThumbsDown size={15} />
                     Against · {d.no}
                   </button>
                   {state.role === "leader" && d.status === "open" && (
@@ -394,7 +383,6 @@ export function TeamPanel({
             <div className="modal-actions">
               <span />
               <Button type="submit" busy={busy}>
-                <Check size={17} />
                 Save
               </Button>
             </div>

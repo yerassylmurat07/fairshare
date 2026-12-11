@@ -1,0 +1,18 @@
+title,skill,lang
+Define the problem and target users,Documentation,en
+Review existing tools,Documentation,en
+Write down risky assumptions and metrics,Testing,en
+Define the scope of the first MVP,Architecture,en
+Design the database schema and invariants,Databases,en
+Implement the domain algorithm and API routes,Backend,en
+Build the interactive board and task dialogs,Frontend,en
+Set up end-to-end checks and documentation,Testing,en
+Prepare the pilot protocol and tasks,Testing,en
+Fix UI rough edges found in the run,Frontend,en
+Prepare the final presentation and demo setup,Documentation,en
+Plan the architecture,Architecture,en
+Implement the API,Backend,en
+Write tests,Testing,en
+Build the interface,Frontend,en
+Prepare the presentation,Documentation,en
+Design the database,Databases,en

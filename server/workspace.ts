@@ -89,7 +89,8 @@ function buildEstimateSummary(
   const myEstimate =
     votes.find((v) => v.userId === currentUserId)?.hours ?? null;
   const spreadWarning =
-    (votes.length >= 2 && (max - min >= 2 || max / Math.max(min, 0.25) >= 1.75)) ||
+    (votes.length >= 2 &&
+      (max - min >= 2 || max / Math.max(min, 0.25) >= 1.75)) ||
     Math.abs(median - taskEstimate) >= 2;
   return {
     count: votes.length,
@@ -137,9 +138,15 @@ export async function state(
   const taskRows = await tx.query(
     `SELECT t.*,
       (SELECT count(*)::int FROM checklist c WHERE c.task_id=t.id) AS checklist_total,
-      (SELECT count(*)::int FROM checklist c WHERE c.task_id=t.id AND c.done=true) AS checklist_done
-     FROM tasks t WHERE t.milestone_id=$1 ORDER BY t.created_at,t.id`,
-    [milestone.id],
+      (SELECT count(*)::int FROM checklist c WHERE c.task_id=t.id AND c.done=true) AS checklist_done,
+      (SELECT count(*)::int FROM comments c WHERE c.task_id=t.id AND c.deleted_at IS NULL) AS message_count,
+      (SELECT count(*)::int FROM attachments a WHERE a.task_id=t.id AND a.comment_id IS NOT NULL) AS file_count,
+      (SELECT count(*)::int FROM comments c WHERE c.task_id=t.id AND c.deleted_at IS NULL AND c.author_id<>$2
+         AND c.created_at > COALESCE((SELECT r.read_at FROM task_reads r WHERE r.task_id=t.id AND r.user_id=$2),'-infinity')) AS unread_count,
+      EXISTS(SELECT 1 FROM comment_mentions m JOIN comments c ON c.id=m.comment_id WHERE c.task_id=t.id AND m.user_id=$2 AND c.deleted_at IS NULL
+         AND c.created_at > COALESCE((SELECT r.read_at FROM task_reads r WHERE r.task_id=t.id AND r.user_id=$2),'-infinity')) AS mentioned
+     FROM tasks t WHERE t.milestone_id=$1 ORDER BY t.position NULLS LAST,t.created_at,t.id`,
+    [milestone.id, userId],
   );
 
   const estimateRows = await tx.query<{
@@ -178,6 +185,10 @@ export async function state(
 
     return {
       ...t,
+      messageCount: Number(r.message_count || 0),
+      fileCount: Number(r.file_count || 0),
+      unreadCount: Number(r.unread_count || 0),
+      mentioned: !!r.mentioned,
       checklistTotal,
       checklistDone,
       staleStart,

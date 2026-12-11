@@ -46,6 +46,10 @@ export interface Task {
   deliverable: string;
   estimate: number;
   skill: string;
+  /** auto: guessed from the title and not checked yet; manual/confirmed: a person decided. */
+  skillSource?: "auto" | "manual" | "confirmed";
+  skillConfidence?: number | null;
+  skillCheckedBy?: string | null;
   assigneeId: string | null;
   status: TaskStatus;
   helpReason: string | null;
@@ -56,6 +60,12 @@ export interface Task {
   startedAt?: string | null;
   firstEvidenceAt?: string | null;
   doneAt?: string | null;
+  position?: number | null;
+  messageCount?: number;
+  fileCount?: number;
+  unreadCount?: number;
+  /** Someone @mentioned the current user in a message they have not read yet. */
+  mentioned?: boolean;
   checklistTotal?: number;
   checklistDone?: number;
   staleStart?: boolean;
@@ -108,4 +118,40 @@ export interface MilestoneTemplate {
     skill: string;
     checklist: string[];
   }[];
+}
+
+export type CalendarKind = "class" | "todo" | "event";
+export interface CalendarItem {
+  id: string;
+  kind: CalendarKind;
+  title: string;
+  location: string;
+  startsAt: string;
+  endsAt: string;
+  allDay: boolean;
+  weekly: boolean;
+  until: string | null;
+  done: boolean;
+  source: string;
+}
+export interface CalendarBusy {
+  id: string;
+  user: { id: string; name: string; initials: string; color: string };
+  startsAt: string;
+  endsAt: string;
+  allDay: boolean;
+  weekly: boolean;
+  until: string | null;
+}
+export interface CalendarDeadline {
+  id: string;
+  title: string;
+  projectId: string;
+  projectName: string;
+  dueDate: string;
+}
+export interface CalendarFeed {
+  items: CalendarItem[];
+  busy: CalendarBusy[];
+  deadlines: CalendarDeadline[];
 }

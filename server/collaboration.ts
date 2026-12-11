@@ -23,29 +23,6 @@ async function taskAccess(
 const text = z.string().trim().min(1).max(2000);
 export async function collaborationRoutes(app: FastifyInstance, db: Database) {
   const guard = authGuard(db);
-  app.get(
-    "/api/projects/:id/tasks/:taskId/discussion",
-    { preHandler: guard },
-    async (req) => {
-      const project = param(req),
-        task = param(req, "taskId");
-      await taskAccess(db, uid(req), project, task);
-      return {
-        comments: (
-          await db.query(
-            "SELECT c.*,u.name,u.initials,u.color FROM comments c JOIN users u ON u.id=c.author_id WHERE task_id=$1 ORDER BY created_at,id",
-            [task],
-          )
-        ).rows.map(camel),
-        checklist: (
-          await db.query(
-            "SELECT * FROM checklist WHERE task_id=$1 ORDER BY created_at,id",
-            [task],
-          )
-        ).rows.map(camel),
-      };
-    },
-  );
   app.post(
     "/api/projects/:id/tasks/:taskId/comments",
     { preHandler: guard },

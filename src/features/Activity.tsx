@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Activity as ActivityIcon } from "lucide-react";
+
 import { api, message } from "../lib/api";
 import { ErrorBox } from "../components/ui";
 const names: Record<string, string> = {
@@ -7,6 +7,8 @@ const names: Record<string, string> = {
   "task.updated": "updated a task",
   "task.deleted": "deleted a task",
   "task.claimed": "took over a task",
+  "task.skill_confirmed": "confirmed the suggested skill",
+  "task.skill_changed": "changed the suggested skill",
   "allocation.approved": "approved the allocation",
   "milestone.created": "added a milestone",
   "milestone.template_applied": "filled a milestone from a template",
@@ -50,9 +52,6 @@ export function Activity({ projectId }: { projectId: string }) {
       <div className="activity-list">
         {data.map((e, i) => (
           <div key={i}>
-            <span className="activity-icon">
-              <ActivityIcon size={18} />
-            </span>
             <div>
               <p>
                 <strong>{e.actor}</strong>{" "}

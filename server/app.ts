@@ -1,3 +1,5 @@
+import { calendarRoutes } from "./calendar.js";
+import { discussionRoutes } from "./discussion.js";
 import Fastify from "fastify";
 import cookie from "@fastify/cookie";
 import staticFiles from "@fastify/static";
@@ -99,6 +101,8 @@ export async function createApp(
   await taskRoutes(app, db);
   await allocationRoutes(app, db);
   await collaborationRoutes(app, db);
+  await calendarRoutes(app, db);
+  await discussionRoutes(app, db);
   const root = resolve("dist");
   if (existsSync(root)) {
     await app.register(staticFiles, { root });

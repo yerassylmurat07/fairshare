@@ -15,15 +15,8 @@ import {
   HttpError,
 } from "./security.js";
 
-export const skills = [
-  "Any skill",
-  "Architecture",
-  "Backend",
-  "Frontend",
-  "Testing",
-  "Documentation",
-  "Databases",
-] as const;
+import { SKILLS } from "../shared/skills.js";
+export const skills = SKILLS;
 
 export const milestoneTemplates: MilestoneTemplate[] = [
   {

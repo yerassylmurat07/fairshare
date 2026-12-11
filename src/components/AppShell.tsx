@@ -1,17 +1,7 @@
-import {
-  Folder,
-  SquareCheck,
-  CircleHelp,
-  Plus,
-  LogOut,
-  Menu,
-  UserPlus,
-  ChevronRight,
-  KeyRound,
-} from "lucide-react";
+import { Help, Menu, Plus, Settings } from "./icons";
 import { useState, type ReactNode } from "react";
 import type { Workspace, ProjectState } from "../../shared/types";
-import { Avatar, Brand, Button } from "./ui";
+import { Avatar, Brand } from "./ui";
 export function AppShell({
   workspace,
   state,
@@ -24,18 +14,20 @@ export function AppShell({
   onLogout,
   onHelp,
   onChangePassword,
+  onCreateTask,
 }: {
   workspace: Workspace;
   state: ProjectState | null;
-  view: "project" | "mine";
+  view: "project" | "mine" | "calendar";
   children: ReactNode;
   onProject: (id: string) => void;
-  onView: (v: "project" | "mine") => void;
+  onView: (v: "project" | "mine" | "calendar") => void;
   onInvite: () => void;
   onNewProject: () => void;
   onLogout: () => void;
   onHelp: () => void;
   onChangePassword: () => void;
+  onCreateTask?: () => void;
 }) {
   const [mobile, setMobile] = useState(false);
   const choose = (id: string) => {
@@ -46,6 +38,18 @@ export function AppShell({
     <div className="app-shell">
       <aside className={"sidebar" + (mobile ? " mobile-open" : "")}>
         <Brand />
+        {onCreateTask && (
+          <button
+            className="create-button"
+            onClick={() => {
+              onCreateTask();
+              setMobile(false);
+            }}
+          >
+            <Plus size={22} className="create-plus" />
+            {view === "calendar" ? "Create" : "New task"}
+          </button>
+        )}
         <nav aria-label="Main navigation">
           <button
             className={view === "project" ? "selected" : ""}
@@ -54,7 +58,6 @@ export function AppShell({
               setMobile(false);
             }}
           >
-            <Folder />
             My projects
           </button>
           <button
@@ -64,30 +67,20 @@ export function AppShell({
               setMobile(false);
             }}
           >
-            <SquareCheck />
             My tasks
           </button>
           <button
+            className={view === "calendar" ? "selected" : ""}
             onClick={() => {
-              onHelp();
+              onView("calendar");
               setMobile(false);
             }}
           >
-            <CircleHelp />
-            How it works
-          </button>
-          <button
-            onClick={() => {
-              onChangePassword();
-              setMobile(false);
-            }}
-          >
-            <KeyRound />
-            Change password
+            Calendar
           </button>
         </nav>
         <div className="project-heading">
-          <span>PROJECTS</span>
+          <span>Projects</span>
           <button
             className="icon-button"
             aria-label="Create project"
@@ -117,11 +110,6 @@ export function AppShell({
           <Avatar user={workspace.user} />
           <div>
             <strong>{workspace.user.name}</strong>
-            <small>
-              {workspace.user.email.endsWith(".demo")
-                ? "Demo · sample data"
-                : state?.project.teamName || "FairShare"}
-            </small>
           </div>
           <button
             className="icon-button"
@@ -129,7 +117,7 @@ export function AppShell({
             title="Sign out"
             onClick={onLogout}
           >
-            <LogOut size={18} />
+            Sign out
           </button>
         </div>
       </aside>
@@ -150,18 +138,35 @@ export function AppShell({
             <Menu />
           </button>
           <div className="breadcrumbs">
-            <span>My projects</span>
-            <ChevronRight size={15} />
             <strong>
-              {view === "mine" ? "My tasks" : state?.project.name || "Loading"}
+              {view === "mine"
+                ? "My tasks"
+                : view === "calendar"
+                  ? "Calendar"
+                  : state?.project.name || "Loading"}
             </strong>
           </div>
           <div className="topbar-right">
+            <button
+              className="icon-button round"
+              aria-label="How it works"
+              title="How it works"
+              onClick={onHelp}
+            >
+              <Help size={22} />
+            </button>
+            <button
+              className="icon-button round"
+              aria-label="Change password"
+              title="Change password"
+              onClick={onChangePassword}
+            >
+              <Settings size={22} />
+            </button>
             {state?.role === "leader" && (
-              <Button variant="secondary" onClick={onInvite}>
-                <UserPlus size={18} />
+              <button className="pill-outline" onClick={onInvite}>
                 Invite
-              </Button>
+              </button>
             )}
             <div className="avatar-group">
               {state?.members.slice(0, 4).map((m) => (

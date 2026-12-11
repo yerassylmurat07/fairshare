@@ -19,6 +19,7 @@ import {
 } from "./security.js";
 import { userById } from "./workspace.js";
 import { DEMO_EMAIL } from "./seed.js";
+const AVATAR_COLORS = ["#039be5", "#0b8043", "#f4511e", "#8e24aa", "#d50000"];
 export type AuthRequest = FastifyRequest & { userId: string };
 export function authGuard(db: Database) {
   return async (req: FastifyRequest) => {
@@ -81,7 +82,17 @@ export async function authRoutes(
         project = randomUUID();
       await tx.query(
         "INSERT INTO users(id,email,password_hash,name,initials,color) VALUES($1,$2,$3,$4,$5,$6)",
-        [id, data.email, hash, data.name, initials(data.name), "#7056e8"],
+        [
+          id,
+          data.email,
+          hash,
+          data.name,
+          initials(data.name),
+          AVATAR_COLORS[
+            [...data.email].reduce((n, c) => n + c.charCodeAt(0), 0) %
+              AVATAR_COLORS.length
+          ],
+        ],
       );
       if (data.inviteToken) {
         await acceptInvitation(tx, data.inviteToken, id);

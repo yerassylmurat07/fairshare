@@ -100,3 +100,52 @@ UPDATE users SET
     'Любой навык','Any skill'),'Архитектура','Architecture'),'Тестирование','Testing'),'Документация','Documentation'),'Базы данных','Databases')
 WHERE skills && ARRAY['Любой навык','Архитектура','Тестирование','Документация','Базы данных']::text[]
    OR learning_skills && ARRAY['Любой навык','Архитектура','Тестирование','Документация','Базы данных']::text[];
+ALTER TABLE tasks ADD COLUMN IF NOT EXISTS position integer;
+CREATE TABLE IF NOT EXISTS calendar_items (
+ id uuid PRIMARY KEY, user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ kind text NOT NULL CHECK(kind IN('class','todo','event')),
+ title text NOT NULL CHECK(length(title) BETWEEN 1 AND 200), location text NOT NULL DEFAULT '',
+ starts_at timestamptz NOT NULL, ends_at timestamptz NOT NULL, all_day boolean NOT NULL DEFAULT false,
+ weekly boolean NOT NULL DEFAULT false, until date, done boolean NOT NULL DEFAULT false,
+ source text NOT NULL DEFAULT 'manual', external_id text,
+ created_at timestamptz NOT NULL DEFAULT now(), CHECK(ends_at > starts_at)
+);
+CREATE INDEX IF NOT EXISTS calendar_user ON calendar_items(user_id, starts_at);
+CREATE UNIQUE INDEX IF NOT EXISTS calendar_external ON calendar_items(user_id, external_id) WHERE external_id IS NOT NULL;
+CREATE TABLE IF NOT EXISTS skill_feedback (
+ id uuid PRIMARY KEY, user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ title text NOT NULL, suggested text NOT NULL, chosen text NOT NULL,
+ created_at timestamptz NOT NULL DEFAULT now()
+);
+-- Where a task's skill came from: guessed automatically, or decided by a person.
+ALTER TABLE tasks ADD COLUMN IF NOT EXISTS skill_source text NOT NULL DEFAULT 'manual';
+ALTER TABLE tasks ADD COLUMN IF NOT EXISTS skill_confidence real;
+ALTER TABLE tasks ADD COLUMN IF NOT EXISTS skill_checked_by uuid REFERENCES users(id) ON DELETE SET NULL;
+-- Task threads: edits, files, reactions, mentions and read markers.
+ALTER TABLE comments DROP CONSTRAINT IF EXISTS comments_body_check;
+ALTER TABLE comments ADD COLUMN IF NOT EXISTS edited_at timestamptz;
+ALTER TABLE comments ADD COLUMN IF NOT EXISTS deleted_at timestamptz;
+CREATE TABLE IF NOT EXISTS attachments (
+ id uuid PRIMARY KEY, task_id uuid NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+ comment_id uuid REFERENCES comments(id) ON DELETE CASCADE,
+ uploader_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ name text NOT NULL CHECK(length(name) BETWEEN 1 AND 200), mime text NOT NULL,
+ size integer NOT NULL CHECK(size>0 AND size<=10485760), data bytea NOT NULL,
+ created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS attachment_task ON attachments(task_id,created_at);
+CREATE TABLE IF NOT EXISTS comment_reactions (
+ comment_id uuid NOT NULL REFERENCES comments(id) ON DELETE CASCADE,
+ user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ emoji text NOT NULL, PRIMARY KEY(comment_id,user_id,emoji)
+);
+CREATE TABLE IF NOT EXISTS comment_mentions (
+ comment_id uuid NOT NULL REFERENCES comments(id) ON DELETE CASCADE,
+ user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ PRIMARY KEY(comment_id,user_id)
+);
+CREATE TABLE IF NOT EXISTS task_reads (
+ task_id uuid NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+ user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ read_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(task_id,user_id)
+);

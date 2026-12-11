@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Clock } from "lucide-react";
+
 import type { Task } from "../../shared/types";
 import { api, message } from "../lib/api";
 import { Button, ErrorBox, hours } from "../components/ui";
@@ -42,12 +42,9 @@ export function MyTasks({ onOpen }: { onOpen: (t: Task) => void }) {
                     ? "In progress"
                     : "Done"}
               </span>
-              <span className="muted">
-                <Clock size={15} /> {hours(t.estimate)} h
-              </span>
+              <span className="muted">{hours(t.estimate)} h</span>
               <Button variant="ghost" onClick={() => onOpen(t)}>
                 Open
-                <ArrowUpRight size={17} />
               </Button>
             </div>
           </div>

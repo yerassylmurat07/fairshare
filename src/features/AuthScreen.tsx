@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, Check, Equal, Eye, EyeOff } from "lucide-react";
+
 import { api, ApiError, message } from "../lib/api";
 import {
   authFieldErrors,
@@ -146,35 +146,13 @@ export function AuthScreen({
       <section className="auth-story">
         <Brand />
         <div>
-          <div className="auth-emblem">
-            <Equal size={72} strokeWidth={3} />
-          </div>
-          <h1>
-            Teamwork
-            <br />
-            starts with clarity.
-          </h1>
+          <h1>Split the group project so nobody ends up doing all of it.</h1>
           <p>
-            Break the project into clear steps.
-            <br />
-            Agree on the workload. Help in time.
+            Put the tasks on a board, say how many hours you have this week, and
+            FairShare suggests who takes what. The team still decides.
           </p>
-          <ul>
-            <li>
-              <Check />
-              Every task has a first step
-            </li>
-            <li>
-              <Check />
-              Allocation respects your time
-            </li>
-            <li>
-              <Check />
-              The team makes the decisions
-            </li>
-          </ul>
         </div>
-        <span className="muted">For course projects done together.</span>
+        <span className="muted">Made for university team projects.</span>
       </section>
       <section className="auth-form">
         <div>
@@ -301,7 +279,7 @@ export function AuthScreen({
                     aria-pressed={showPassword}
                     onClick={() => setShowPassword(!showPassword)}
                   >
-                    {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                    {showPassword ? "Hide" : "Show"}
                   </button>
                 </div>
                 {mode === "register" && (
@@ -320,7 +298,6 @@ export function AuthScreen({
             <ErrorBox error={error} />
             <Button type="submit" busy={busy}>
               {mode === "login" ? "Sign in" : "Create account"}
-              <ArrowRight size={17} />
             </Button>
           </form>
           {demo && !invited && (
@@ -328,7 +305,6 @@ export function AuthScreen({
               <span>Want to look around first?</span>
               <Button variant="secondary" onClick={enterDemo} busy={busy}>
                 Open demo
-                <ArrowRight size={17} />
               </Button>
               <small>
                 A sample team with example tasks. Changes are saved.
